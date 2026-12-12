@@ -1,16 +1,30 @@
-# Builds an installable Android APK of this fork, on demand (Actions > "Android APK" > Run workflow).
-# It is the debug build of the sideload flavour: signed with the automatic debug key, so there is
-# no keystore to keep, and it installs next to the official openGym (its own app id ends in
-# ".test"), each with its own data. Move your data across with Settings > Data & backup:
-# export in the old app, import in this one. The 180 px exercise media of the repository are packed
-# in, the only size the licence allows in a CI run (NOTICE.md).
+# Builds an installable Android APK of this fork and publishes it as a release, so the app can
+# update itself: Settings > About > Check for updates finds the newest release of this repository,
+# downloads it (checksum verified) and hands it to Android's installer. It runs by itself on every
+# push to main, and on demand (Actions > "Android APK" > Run workflow).
+# The APK is the debug build of the sideload flavour, signed with this fork's own key
+# (frontend/android/fork-signing.jks, so every build installs as an update of the last one and
+# keeps its data), and its app id ends in ".test": it installs next to the official openGym, each
+# with its own data. The 180 px exercise media of the repository are packed in, the only size the
+# licence allows in a CI run (NOTICE.md).
 name: Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'website/**'
+      - '**.md'
+
+# A newer push replaces a build still running; a release already published is never cut short.
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   NODE_VERSION: '22'
@@ -23,6 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 15
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -37,15 +52,43 @@ jobs:
           add-job-summary: on-failure
       - name: Build the app and copy it into the Android project
         working-directory: frontend
+        env:
+          # The build number counts up with every run: the app's version reads "1.4.4+<n>", and the
+          # update check offers a release whose number is higher than its own.
+          APP_BUILD: ${{ github.run_number }}
+          # Ask this repository for updates, not the original project.
+          VITE_UPDATE_REPO: ${{ github.repository }}
         run: |
           npm ci --no-audit --no-fund
           npm run build:mobile
       - name: Build the APK
         working-directory: frontend/android
-        run: ./gradlew --no-daemon assembleSideloadDebug
+        run: ./gradlew --no-daemon assembleSideloadDebug -PforkBuild=${{ github.run_number }}
+      - name: Name the APK and write its checksum
+        id: pack
+        run: |
+          set -euo pipefail
+          base=$(node -p "require('./frontend/package.json').version")
+          out="dist"; mkdir -p "$out"
+          apk="openGym-${base}-build${{ github.run_number }}.apk"
+          cp frontend/android/app/build/outputs/apk/sideload/debug/*.apk "$out/$apk"
+          (cd "$out" && sha256sum "$apk" > "$apk.sha256")
+          echo "tag=v${base}+${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "apk=$out/$apk" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: openGym-apk
-          path: frontend/android/app/build/outputs/apk/sideload/debug/*.apk
+          path: dist/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish the release the app updates from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes=$(git log -10 --pretty='- %s' | grep -v '^- Merge' || true)
+          gh release create "${{ steps.pack.outputs.tag }}" "${{ steps.pack.outputs.apk }}" "${{ steps.pack.outputs.apk }}.sha256" \
+            --target "${{ github.sha }}" \
+            --title "openGym ${{ steps.pack.outputs.tag }}" \
+            --notes "$notes" \
+            --latest

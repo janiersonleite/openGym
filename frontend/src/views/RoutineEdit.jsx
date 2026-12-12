@@ -418,6 +418,16 @@ export default function RoutineEdit() {
       exConfigSheet(ex, next, cfg => commit(ex, current => ({ id: ex.id, sg: current.sg, ...cfg })), null, r, null, null, t('Replace'), { backups: true })
     }, { title: t('Replace exercise'), like: openedOn, backups: r.ex[i]?.subs })
   }
+  // "Similar exercises" on a slot's settings sheet: one tap puts the pick into slot `i`, with the
+  // slot's sets, reps, weight and rest carried over like the picker's "+" does (replaceSlotExercise).
+  const replaceWith = (i, ex) => {
+    const openedOn = r.ex[i]?.id
+    const live = useStore.getState().S
+    const slot = live.routines.find(x => x.id === id)?.ex[i]
+    if (!slot || slot.id !== openedOn || ex.id === openedOn) return
+    edit(x => { if (x[i] && x[i].id === openedOn) x[i] = replaceSlotExercise(x[i], ex.id, live, id) })
+    toast(t('Replaced with “{0}”', exerciseNameText(ex)))
+  }
   // This routine on paper (#282): the print step (sheets.jsx printPlanSheet, "With pictures"
   // #817), then the weekly printout's page for one session through the same two print paths: the
   // browser's print dialog (→ Save as PDF) on the web, the native Print plugin in the app.
@@ -523,7 +533,7 @@ export default function RoutineEdit() {
       // (.tap-main, card dismiss pass), with the rail's buttons above it, so pressing Move up
       // neither opens the sheet nor fills the row. The long press treats it as the row
       // (data-row-open, useRoutineReorder).
-      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true })
+      const openEx = () => exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true, similar: b => replaceWith(i, b) })
       const item = <div className={'item tap-host' + (inSS.has(i) ? ' in-ss' : '')}>
           {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
               long press stay the way in for a keyboard and a finger. */}

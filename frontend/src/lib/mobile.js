@@ -237,6 +237,8 @@ export async function syncReminder(S, interactive = false) {
   // The gym reminder (lib/gym-reminder.js) decides on the phone whether to go off, from what it
   // was last told about today: told again here, after every save and on every return to the app.
   if (MOBILE) import('./gym-reminder.js').then(m => m.pushGymStatus(S)).catch(() => {})
+  // The forgotten-workout notification follows the open workout: planned again after every change.
+  if (MOBILE) import('./forgotten-workout-notify.js').then(m => m.syncForgottenWorkout(S)).catch(() => {})
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
     await LocalNotifications.cancel({ notifications: [
@@ -264,6 +266,7 @@ let reminderSyncStarted = false
 export function initReminderSync(getState) {
   if (!MOBILE || reminderSyncStarted) return
   reminderSyncStarted = true
+  import('./forgotten-workout-notify.js').then(m => m.initForgottenActions()).catch(() => {})
   const resync = () => {
     if (document.visibilityState === 'hidden') return
     syncReminder(getState()).catch(() => {})

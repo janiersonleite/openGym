@@ -12,7 +12,11 @@
 import { MOBILE } from './mobile.js'
 import { APK_VARIANTS, APK_VARIANT } from './apk-variant.js'
 
-const REPO = 'DuarteSantos8/openGym'
+// Where the updates come from. A fork's own build (its Actions workflow, .github/workflows/android-apk.yml)
+// sets VITE_UPDATE_REPO to its own repository, so a phone built there is offered that fork's
+// releases and never the original project's, whose APK is signed with another key and would not
+// install over it. Every other build keeps asking the original.
+const REPO = String(import.meta.env?.VITE_UPDATE_REPO || '').trim() || 'DuarteSantos8/openGym'
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`
 
@@ -36,6 +40,23 @@ function compareSemver(a, b) {
     if (diff < 0) return -1
   }
   return 0
+}
+
+/**
+ * Like compareSemver, but a numbered build breaks a tie: "1.4.4+37" is newer than "1.4.4+36" and
+ * than a plain "1.4.4" (build 0). That is how a fork numbers its builds (APP_BUILD in the
+ * workflow, which also makes the APK's version code): the version stays the project's, the build
+ * counts up. Build metadata of any other shape (a date, "2026-09-18.2") still plays no part, as
+ * semver says, and so does a pair where only one side has any.
+ */
+export function compareVersions(a, b) {
+  const c = compareSemver(a, b)
+  if (c) return c
+  const num = v => { const m = /\+(\d+)$/.exec(String(v)); return m ? Number(m[1]) : null }
+  const other = v => String(v).includes('+') && num(v) === null
+  const na = num(a), nb = num(b)
+  if ((na === null && nb === null) || other(a) || other(b)) return 0
+  return Math.sign((na ?? 0) - (nb ?? 0))
 }
 
 /**
@@ -63,7 +84,7 @@ async function fetchLatest() {
   const latest = await res.json()
   const latestVersion = String(latest.tag_name || '').replace(/^v/, '')
   if (!latestVersion) return { hasUpdate: false, latestVersion: __APP_VERSION__, apkUrl: null, hashUrl: null }
-  const hasUpdate = compareSemver(latestVersion, __APP_VERSION__) > 0
+  const hasUpdate = compareVersions(latestVersion, __APP_VERSION__) > 0
   const { apk, hash } = pickApk(latest.assets || [])
   return { hasUpdate, latestVersion, apkUrl: apk?.browser_download_url || null, hashUrl: hash?.browser_download_url || null }
 }

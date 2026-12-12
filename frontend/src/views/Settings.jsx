@@ -40,6 +40,8 @@ import { getMediaStatus, subscribeMediaStatus, pendingRefCount, localOnlyRefCoun
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
+import { settingsOf, HOURS as FINISH_HOURS } from '../lib/forgotten-workout.js'
+import { syncForgottenWorkout } from '../lib/forgotten-workout-notify.js'
 import { checkForUpdate, downloadAndInstall, fetchChecksum, forgetDownloadedUpdate, RELEASES_PAGE } from '../lib/update.js'
 import { APK_VARIANT, VARIANT_NAMES } from '../lib/apk-variant.js'
 import { BUILTIN_PX } from '../lib/anim-quality.js'
@@ -275,13 +277,16 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       const info = await checkForUpdate()
       setUpdateInfo(info)
       if (!info.hasUpdate) { toast(t('You have the latest version.')); forgetDownloadedUpdate() }
+      // One tap from "check" to "update": a newer version asks to be installed right away.
+      else onUpdateRowClick(info)
     } catch {
       toast(t('Couldn’t check for updates. Are you online?'))
     }
     setChecking(false)
   }
 
-  const onUpdateRowClick = () => {
+  const onUpdateRowClick = (found = updateInfo) => {
+    const updateInfo = found
     if (!updateInfo?.hasUpdate) return
     if (updateInfo.apkUrl) {
       // Start download & install
@@ -1129,7 +1134,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
               title={updateInfo?.hasUpdate ? t('Update to openGym v{0}', updateInfo.latestVersion) : t('Check for updates')}
               subtitle={checking ? t('Checking…') : t('You have v{0}', __APP_VERSION__)}
               accessory="chevron"
-              onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
+              onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick(updateInfo) : checkNow())} />
           : <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
               subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
               onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />}
@@ -1470,9 +1475,37 @@ function MobileReminderCard({ S, update, toast }) {
         </Row>
       )}
       {S.reminder?.on && <NudgeRows S={S} setReminder={setReminder} />}
+      <FinishReminderRows S={S} update={update} toast={toast} />
       <WrappedNotifyRow S={S} update={update} />
     </Section>
   )
+}
+
+// "Did you forget to finish your workout?" (lib/forgotten-workout.js): a notification when the
+// open workout has no new set for a while, with its wait and the quiet hours. On unless switched
+// off here; turning it on asks the phone for the notification permission.
+function FinishReminderRows({ S, update, toast }) {
+  const cfg = settingsOf(S)
+  const set = patch => update(s => { s.finishNotify = { ...(s.finishNotify || {}), ...patch } })
+  const toggle = async () => {
+    const on = !cfg.on
+    if (on) {
+      const ok = await syncForgottenWorkout({ ...S, finishNotify: { ...(S.finishNotify || {}), on: true } }, true)
+      if (!ok) { toast(t('Could not change notification settings')); return }
+    }
+    set({ on })
+  }
+  return <>
+    <Row icon="flag" iconTint="var(--orange)" title={t('Remind me to finish my workout')} subtitle={t('A notification if the workout stays open with no new sets.')}>
+      <Switch checked={cfg.on} onChange={toggle} aria-label={t('Remind me to finish my workout')} />
+    </Row>
+    {cfg.on && <SelectRow icon="clock" iconTint="var(--blue)" title={t('Remind after')} value={cfg.hours}
+      onChange={v => set({ hours: Number(v) })} options={FINISH_HOURS.map(h => ({ value: h, label: t('{0} hours', h) }))} />}
+    {cfg.on && <Row icon="moon" iconTint="var(--purple)" title={t('Quiet hours')} subtitle={t('No reminder between {0} and {1}.', '22:00', '07:00')}>
+      <Switch checked={cfg.quiet} onChange={() => set({ quiet: !cfg.quiet })} aria-label={t('Quiet hours')} />
+    </Row>}
+    {cfg.on && <p className="small dim" style={{ margin: '6px 4px 0' }}>{t('You get one reminder, and tapping “Still training” sets one more. It goes away when you finish or discard the workout.')}</p>}
+  </>
 }
 
 // Your year in openGym (lib/wrapped.js): one notification on Dec 1, on unless switched off here.

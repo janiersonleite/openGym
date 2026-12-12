@@ -76,6 +76,7 @@ import { youtubeSearchUrl } from './lib/youtube.js'
 import { openExternal } from './components/CustomMedia.jsx'
 import { repeatSessionEntries } from './lib/session-repeat.js'
 import { swapActiveExercise } from './lib/active-exercise-swap.js'
+import SimilarSheet from './components/SimilarSheet.jsx'
 import WarmupConfig from './components/WarmupConfig.jsx'
 import { warmupModeOf, ownRowsOf } from './lib/warmup-ramp.js'
 import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet-keyboard.js'
@@ -1902,6 +1903,19 @@ export function swapActiveWorkoutExercise(index) {
 }
 
 /**
+ * "Similar exercises" from the exercise's ⋯ menu: the closest stand-ins for this slot, one tap each.
+ * A pick takes the slot like a planned backup does (swapActiveWorkoutToBackup): the slot's sets,
+ * reps and rest stay, and the exercise it replaces becomes the first backup.
+ */
+export function similarActiveWorkoutExercise(index) {
+  const active = S().active
+  const cur = active?.entries?.[index]
+  if (!cur) return
+  ui().openSheet(close => <SimilarSheet ex={exOr(cur.id)} skip={active.entries.map(e => e.id)} close={close}
+    onPick={e => swapActiveWorkoutToBackup(index, e.id)} />)
+}
+
+/**
  * One tap from the exercise's ⋯ menu (#649): a planned backup takes the slot with the slot's own
  * plan, and the exercise it replaces becomes its first backup (backupSlotConfig).
  */
@@ -2180,7 +2194,7 @@ function BackupsSheet({ ex, subs: initial, onChange, close }) {
   </>
 }
 
-function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, initial, saveLabel, backupsEditable, freestyle }) {
+function ExConfig({ ex, existing, onSave, onDelete, onReplace, onSimilar, close, routine, initial, saveLabel, backupsEditable, freestyle }) {
   // Shown and typed in the exercise's own weight unit when it has one (#657, lib/ex-unit.js); the
   // config it opened with and the one it saves are in the profile's.
   const live = useStore(s => s.S)
@@ -2539,6 +2553,12 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     {/* Planned substitutes for this slot, in the routine editor: what the swap sheet offers first
         when the machine is taken. */}
     {backupsEditable && <>
+      {onSimilar && <div className="sect-b" style={{ marginBottom: 6 }}>
+        <Row icon="swap" iconTint="var(--blue)" title={t('Similar exercises')} subtitle={t('Same muscle, one tap to swap')} accessory="chevron"
+          onClick={() => ui().openSheet(done => <SimilarSheet ex={ex} close={done} skip={[]}
+            backups={c.subs || []} onBackup={b => setC(x => ({ ...x, subs: cleanBackups([...(x.subs || []), b.id], ex.id, id => !!EXIDX[id]) }))}
+            onPick={b => { close(); onSimilar(b) }} />)} />
+      </div>}
       <div className="sect-b" style={{ marginBottom: 6 }}>
         <Row icon="swap" iconTint="var(--teal)" title={t('Backups')} accessory="chevron"
           value={(c.subs || []).length ? String((c.subs || []).filter(id => EXIDX[id]).length) : t('None')}
@@ -2686,7 +2706,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   </>
 }
 // `opts.backups`: the routine editor's sheet, where the slot's planned substitutes are picked.
-export const exConfigSheet = (ex, existing, onSave, onDelete, routine, initial, onReplace, saveLabel, opts = {}) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} initial={initial} onSave={onSave} onDelete={onDelete} onReplace={onReplace} routine={routine} saveLabel={saveLabel} backupsEditable={!!opts.backups} freestyle={opts.freestyle === 'add' || opts.freestyle === 'edit' ? opts.freestyle : false} close={close} />)
+export const exConfigSheet = (ex, existing, onSave, onDelete, routine, initial, onReplace, saveLabel, opts = {}) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} initial={initial} onSave={onSave} onDelete={onDelete} onReplace={onReplace} routine={routine} saveLabel={saveLabel} backupsEditable={!!opts.backups} onSimilar={opts.similar} freestyle={opts.freestyle === 'add' || opts.freestyle === 'edit' ? opts.freestyle : false} close={close} />)
 
 /* ============================ glyph picker ============================ */
 // Grouped by what the glyph means for a training day, so picking one is a scan
@@ -4081,6 +4101,25 @@ export function finishWorkoutSheet({ onDiscard } = {}) {
     sections: [
       { items: [{ icon: 'flag', accent: true, label: t('Finish and save'), onClick: doFinishWorkout }] },
       { items: [onDiscard && { icon: 'trash', danger: true, label: t('Discard workout'), onClick: onDiscard }] },
+    ],
+  })
+}
+/**
+ * The notification's Finish ("Did you forget to finish your workout?", lib/forgotten-workout.js):
+ * the usual finish, with the time it will save spelled out. A late finish is saved as ending at
+ * the last set (sessionEnd), not at this tap, which is what the line says. A workout with
+ * nothing ticked gets the ordinary finish sheet.
+ */
+export function forgottenFinishSheet() {
+  const A = S().active
+  if (!A) return
+  if (!setsDoneActive(A) || A.editingWorkoutId) { finishWorkoutSheet(); return }
+  menuSheet({
+    title: t('Finish your workout?'),
+    subtitle: t('The time counts up to your last set ({0}), not the hours since.', fmtDur(Math.max(0, sessionEnd(A) - (A.start || 0)))),
+    sections: [
+      { items: [{ icon: 'flag', accent: true, label: t('Finish and save'), onClick: doFinishWorkout }] },
+      { items: [{ icon: 'play', label: t('Keep training'), onClick: () => {} }] },
     ],
   })
 }

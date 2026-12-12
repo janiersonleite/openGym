@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { checkForUpdate, sha256, resetUpdateCheck, fetchChecksum, pickApk, APK_VARIANT, apkKind } from './update.js'
+import { compareVersions, checkForUpdate, sha256, resetUpdateCheck, fetchChecksum, pickApk, APK_VARIANT, apkKind } from './update.js'
 
 // __APP_VERSION__ is defined at build time by vite.config.js (reads package.json).
 // In the test environment vitest applies the same define, so it's available here.
@@ -313,5 +313,28 @@ describe('pickApk: Standard, Plus and HD', () => {
 
   it('a Plus build is not moved to another kind when a release has no Plus APK', () => {
     expect(pickApk(['openGym-1.4.3.apk', 'openGym-HD-1.4.3.apk'].map(a), 'plus').apk).toBe(null)
+  })
+})
+
+describe('compareVersions (a fork numbers its builds)', () => {
+  it('orders by version first, as before', () => {
+    expect(compareVersions('1.4.5', '1.4.4+99')).toBe(1)
+    expect(compareVersions('1.4.4+1', '1.4.5')).toBe(-1)
+    expect(compareVersions('v1.4.4', '1.4.4')).toBe(0)
+  })
+  it('lets a higher build number win on the same version', () => {
+    expect(compareVersions('1.4.4+37', '1.4.4+36')).toBe(1)
+    expect(compareVersions('1.4.4+36', '1.4.4+37')).toBe(-1)
+    expect(compareVersions('1.4.4+37', '1.4.4+37')).toBe(0)
+    expect(compareVersions('1.4.4+10', '1.4.4+9')).toBe(1)
+  })
+  it('counts a plain version as build 0', () => {
+    expect(compareVersions('1.4.4+1', '1.4.4')).toBe(1)
+    expect(compareVersions('1.4.4', '1.4.4+1')).toBe(-1)
+  })
+  it('leaves any other build metadata out of it', () => {
+    expect(compareVersions('1.3.8+2026-09-18.2', '1.3.8')).toBe(0)
+    expect(compareVersions('1.3.8+2026-09-18.2', '1.3.8+5')).toBe(0)
+    expect(compareVersions('1.3.8+abc', '1.3.8+def')).toBe(0)
   })
 })

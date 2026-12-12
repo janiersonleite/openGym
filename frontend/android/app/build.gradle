@@ -12,11 +12,30 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 31
         versionName "1.4.4"
+        // A fork's CI build (.github/workflows/android-apk.yml) passes -PforkBuild=<run number>: the
+        // version code then counts up with every build, above any the project itself ships, so
+        // Android takes each build as an update of the one before. Not set, nothing changes.
+        if (project.hasProperty('forkBuild')) {
+            versionCode 100000 + project.property('forkBuild').toInteger()
+            versionNameSuffix "+" + project.property('forkBuild')
+        }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // The fork's own key, for its debug builds (the APK workflow). The automatic debug key is new on
+    // every CI machine, and Android refuses an update signed with another key than the installed
+    // app's. With this one every build is an update of the last and keeps its data. Public on
+    // purpose (it is a test key, not a store key): the file's presence switches it on.
+    signingConfigs {
+        fork {
+            storeFile rootProject.file('fork-signing.jks')
+            storePassword 'opengym-fork'
+            keyAlias 'opengymfork'
+            keyPassword 'opengym-fork'
         }
     }
     buildTypes {
@@ -36,6 +55,7 @@ android {
             // can live on one device. The name/icon label is overridden by the debug resource
             // overlay in src/debug/res. The release build (the "real" app) is untouched.
             applicationIdSuffix ".test"
+            if (rootProject.file('fork-signing.jks').exists()) signingConfig signingConfigs.fork
         }
     }
     // Where the app is installed from. "sideload" is the APK on GitHub and opengym.ch: it checks
