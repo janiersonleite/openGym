@@ -5,6 +5,9 @@
 // personal, so it stays out of shared plan bundles (lib/plan-share.js) on purpose. Profiles
 // written before the field existed simply have no list, hence every reader tolerates undefined.
 
+import { workoutDay } from './history.js'
+import { hasCompletedWork, isWarmupRow } from './workout-model.js'
+
 export const favIds = S => (Array.isArray(S?.favEx) ? S.favEx : [])
 
 export const isFav = (S, id) => favIds(S).includes(id)
@@ -47,4 +50,31 @@ export function usageOf(S) {
   for (const r of S?.routines || []) for (const e of r.ex || []) u[e.id] = (u[e.id] || 0) + 1
   for (const w of S?.workouts || []) for (const e of w.entries || []) u[e.id] = (u[e.id] || 0) + 1
   return u
+}
+
+/**
+ * The exercises you have actually done, most done first: [{ id, count, last }], `count` the
+ * workouts with a completed set of it and `last` the day of the latest. Ties go to the more
+ * recent. Warm-up rows and unticked sets do not count (hasCompletedWork), so a bar you only
+ * warmed up with is not a favourite in the making.
+ */
+export function doneStats(S) {
+  const by = new Map()
+  for (const w of S?.workouts || []) {
+    const day = workoutDay(w)
+    for (const e of w?.entries || []) {
+      if (!e?.id || !(e.sets || []).some(s => hasCompletedWork(s) && !isWarmupRow(s))) continue
+      const cur = by.get(e.id) || { id: e.id, count: 0, last: '' }
+      cur.count++
+      if (day && day > cur.last) cur.last = day
+      by.set(e.id, cur)
+    }
+  }
+  return [...by.values()].sort((a, b) => b.count - a.count || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0) || (a.id < b.id ? -1 : 1))
+}
+
+/** The ids of the `n` most done exercises that are not favourites yet. */
+export const topDoneToFavourite = (S, n = 10) => {
+  const have = new Set(favIds(S))
+  return doneStats(S).filter(x => !have.has(x.id)).slice(0, Math.max(0, n)).map(x => x.id)
 }

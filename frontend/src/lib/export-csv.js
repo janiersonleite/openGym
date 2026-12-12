@@ -38,7 +38,7 @@ export function csvField(v) {
 const line = cells => cells.map(csvField).join(',')
 // The BOM is for Excel, which reads a UTF-8 file without one as the system code page and turns
 // every "ü" into two characters. The importer strips it again.
-const csvText = (header, rows) => '﻿' + [line(header), ...rows.map(line)].join('\r\n') + '\r\n'
+export const csvText = (header, rows) => '﻿' + [line(header), ...rows.map(line)].join('\r\n') + '\r\n'
 
 // Dot decimal, no grouping, no float noise ("62.5", never "62,5" or "62.50000001").
 const n = v => (Number.isFinite(+v) && v !== '' && v != null ? String(Math.round(+v * 1e6) / 1e6) : '')
@@ -72,7 +72,7 @@ const workoutsIn = (S, from, to) => (S.workouts || [])
   .sort((a, b) => (workoutDay(a) === workoutDay(b) ? (a.start || 0) - (b.start || 0) : workoutDay(a) < workoutDay(b) ? -1 : 1))
 
 /** The exercise behind an entry and its name: the user's own as typed, a catalogue one in English. */
-function exerciseFor(S, id) {
+export function exerciseFor(S, id) {
   const mine = (S.customEx || []).find(c => c && c.id === id)
   if (mine) return { ex: mine, name: mine.n || id }
   const ex = EXIDX[id] || null

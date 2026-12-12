@@ -17,7 +17,8 @@ import {
 import { weightIncrement, stepWeight } from '../lib/progression.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { planMinutes } from '../lib/cardio-plans.js'
-import { effortPickerSheet, exerciseDetailSheet, exerciseHistorySheet, exerciseNoteSheet, menuSheet, barWeightSheet } from '../sheets.jsx'
+import { effortPickerSheet, exerciseDetailSheet, exerciseHistorySheet, exerciseNoteSheet, menuSheet, barWeightSheet, toggleFavouriteExercise } from '../sheets.jsx'
+import { isFav } from '../lib/favourites.js'
 import { baseWeightFor, inventoryFor, loadKindFor, rowLoad } from '../lib/plates.js'
 import { ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView } from '../lib/gym-inventory.js'
@@ -254,6 +255,7 @@ export default function FocusView({
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
         { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         onSimilar && { icon: 'swap', label: t('Similar exercises'), sub: t('Same muscle, one tap to swap'), onClick: onSimilar, disabled: busy },
+        { icon: isFav(live, entry.id) ? 'starFill' : 'star', label: isFav(live, entry.id) ? t('Remove from favourites') : t('Favourite this exercise'), sub: isFav(live, entry.id) ? undefined : t('Comes first in the exercise lists'), onClick: () => toggleFavouriteExercise(entry.id) },
         { icon: 'history', label: t('History'), onClick: () => exerciseHistorySheet(entry.id) },
       ] },
       { more: [

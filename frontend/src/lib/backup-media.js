@@ -75,20 +75,24 @@ export function sanitizeCustomMedia(state) {
  * local store, or — signed in — is fetched into it first (`fetchOne`, lib/media-sync.js
  * fetchToStore). `missing` counts those that could not be had; the export goes ahead without them.
  */
-export async function exportBackupZip(S, { media = mediaStore, fetchOne = null, now } = {}) {
+export async function exportBackupZip(S, { media = mediaStore, fetchOne = null, now, extra = [], withMedia = true, readme = README } = {}) {
   const entries = [{ name: BACKUP_JSON, blob: new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }) }]
-  let missing = 0
-  for (const f of referencedFiles(S)) {
+  let missing = 0, included = 0
+  for (const f of withMedia ? referencedFiles(S) : []) {
     let rec = await media.get(f.hash)
     if (!rec && fetchOne) {
       try { await fetchOne(f.hash, f); rec = await media.get(f.hash) } catch { /* counted below */ }
     }
     if (!rec || !MEDIA_MIMES[rec.mime]) { missing++; continue }
     entries.push({ name: `media/${f.hash}.${MEDIA_MIMES[rec.mime].ext}`, blob: rec.blob })
+    included++
   }
-  entries.push({ name: 'README.txt', blob: new Blob([README], { type: 'text/plain' }) })
+  // `extra`: more files for the zip beside the backup (the "Export everything" spreadsheets,
+  // lib/export-all.js). The import reads only the backup and its media, so they are for people.
+  for (const x of extra) entries.push({ name: x.name, blob: x.blob })
+  entries.push({ name: 'README.txt', blob: new Blob([readme], { type: 'text/plain' }) })
   const blob = await zipStore(entries, now ? { now } : undefined)
-  return { blob, included: entries.length - 2, missing }
+  return { blob, included, missing }
 }
 
 const isBackup = d => !!d && typeof d === 'object' && !Array.isArray(d) && Array.isArray(d.workouts) && Array.isArray(d.routines)

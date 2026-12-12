@@ -68,3 +68,9 @@ describe('similarTo', () => {
     expect(sameMuscleFirst(all, bench).map(e => e.id)).toEqual(['incline', 'db', 'fly', 'stretch'])
   })
 })
+
+describe('similarTo with favourites', () => {
+  it('puts favourites first, then the closest', () => {
+    expect(similarTo(all, bench, { favs: ['stretch', 'fly'] }).map(e => e.id)).toEqual(['fly', 'stretch', 'incline', 'db'])
+  })
+})

@@ -68,17 +68,18 @@ export const PER_KIT = 2
  * variant of `ex` (same name, other camera) and `usable` drops what the gym can't do. A cardio
  * exercise is only ever matched with cardio. Among equals the plainer name goes first (the
  * catalogue lists "barbell banded weighted plate bench press" next to "barbell bench press"), the
- * list's own order breaks the rest of the ties, and no more than PER_KIT come from one kind of
+ * list's own order breaks the rest of the ties, favourites (`favs`) go before the rest, and no more than PER_KIT come from one kind of
  * kit unless the list would otherwise run short.
  */
-export function similarTo(list, ex, { limit = 6, skip = [], usable = () => true } = {}) {
+export function similarTo(list, ex, { limit = 6, skip = [], usable = () => true, favs = [] } = {}) {
   if (!ex || !Array.isArray(list)) return []
   const skipped = new Set(skip)
   const own = baseName(ex)
+  const fav = new Set(favs)
   const ranked = list
     .map((e, i) => ({ e, i, s: e && e.id !== ex.id && !skipped.has(e.id) && (!own || baseName(e) !== own) && (e.bp === 'cardio') === (ex.bp === 'cardio') && usable(e) ? similarScore(ex, e) : 0 }))
     .filter(x => x.s > 0)
-    .sort((a, b) => b.s - a.s || String(a.e.n || '').length - String(b.e.n || '').length || a.i - b.i)
+    .sort((a, b) => Number(fav.has(b.e.id)) - Number(fav.has(a.e.id)) || b.s - a.s || String(a.e.n || '').length - String(b.e.n || '').length || a.i - b.i)
   const want = Math.max(0, limit)
   const used = {}
   const picked = []

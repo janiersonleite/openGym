@@ -1907,6 +1907,14 @@ export function swapActiveWorkoutExercise(index) {
  * A pick takes the slot like a planned backup does (swapActiveWorkoutToBackup): the slot's sets,
  * reps and rest stay, and the exercise it replaces becomes the first backup.
  */
+/** Star or unstar an exercise from a menu; toasts like the exercise sheet's own star does. */
+export function toggleFavouriteExercise(id) {
+  let on = false
+  useStore.getState().update(s => { on = toggleFav(s, id) })
+  ui().toast?.(on ? t('Added to favourites') : t('Removed from favourites'))
+  return on
+}
+
 export function similarActiveWorkoutExercise(index) {
   const active = S().active
   const cur = active?.entries?.[index]

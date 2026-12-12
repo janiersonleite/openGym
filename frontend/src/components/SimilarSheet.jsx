@@ -9,6 +9,7 @@ import { exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { allExercises } from '../lib/exercises.js'
 import { exAvailable } from '../lib/equipment.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
+import { favIds } from '../lib/favourites.js'
 import { similarTo } from '../lib/similar-exercises.js'
 import { MAX_BACKUPS } from '../lib/routine-backups.js'
 import { Thumb } from './Media.jsx'
@@ -26,10 +27,11 @@ export default function SimilarSheet({ close, ex, skip = [], onPick, onBackup, b
   const S = useStore(s => s.S)
   const [added, setAdded] = useState(() => new Set(backups))
   const list = useMemo(
-    () => similarTo(allExercises(S), ex, { limit: LIMIT, skip, usable: e => exAvailable(S, e) }),
+    () => similarTo(allExercises(S), ex, { limit: LIMIT, skip, usable: e => exAvailable(S, e), favs: favIds(S) }),
     // The ids in `skip` are the only thing that moves besides the profile.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [S, ex, skip.join(',')])
+  const favSet = new Set(favIds(S))
   const full = added.size >= MAX_BACKUPS
   const keep = e => {
     if (!onBackup || added.has(e.id) || full) return
@@ -45,7 +47,7 @@ export default function SimilarSheet({ close, ex, skip = [], onPick, onBackup, b
         {list.map(e => <div key={e.id} className="item tap-host">
           <Thumb ex={e} />
           <button type="button" className="grow item-open tap-main" onClick={() => { close(); onPick(e) }}>
-            <span className={`tt ${exerciseNameClass(e)}`}>{exerciseNameFor(e)}</span>
+            <span className={`tt ${exerciseNameClass(e)}`}>{favSet.has(e.id) && <Icon name="starFill" style={{ color: 'var(--accent)', marginInlineEnd: 4 }} />}{exerciseNameFor(e)}</span>
             <span className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span>
           </button>
           {onBackup && <button type="button" className="iconbtn chev" disabled={added.has(e.id) || full}
