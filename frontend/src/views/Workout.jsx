@@ -36,6 +36,7 @@ import { durationSheet } from '../components/DurationWheel.jsx'
 import { REST_MAX, fmtRest, restWheelValue } from '../lib/duration.js'
 import { youtubeSearchUrl } from '../lib/youtube.js'
 import { openExternal } from '../components/CustomMedia.jsx'
+import { cardioAlert, MAX_SEGMENTS } from '../lib/cardio-chain.js'
 import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, similarActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet, finishWorkoutNow, swapActiveWorkoutToBackup, setNoteSheet, toggleFavouriteExercise } from '../sheets.jsx'
 import { isFav } from '../lib/favourites.js'
 import { afterScrollRestore, scrollRestorePending } from '../components/Modals.jsx'
@@ -1970,7 +1971,7 @@ function ActiveWorkout() {
     const j = e.sets.findIndex((x, k) => k > i && !x.done && !isWarmupRow(x))
     return j >= 0 ? j : null
   }
-  const startCardio = (idx, i, onFocusProgress) => {
+  const startCardio = (idx, i, onFocusProgress, startedAt = null) => {
     if (editing) return
     const e = useStore.getState().S.active?.entries[idx]
     const row = e?.sets[i]
@@ -1985,10 +1986,19 @@ function ActiveWorkout() {
     const next = nextAt >= 0 ? t('Next: {0}', setLabel(e.id, e.sets[nextAt], e.target, unitSpeed)) : null
     const label = e.sets.length > 1 ? t('{0} · segment {1} of {2}', name, i + 1, e.sets.length) : name
     // A cardio segment never runs on into overtime (store/useUI.js startWork): the next is waiting.
-    useUI.getState().startWork(sec, label, cardioDone(owner, sec, onFocusProgress), owner, { detail, next, overtime: false })
+    // The phone rings this segment's end, and the ones after it that run by themselves, with the
+    // screen off (lib/cardio-chain.js); the notification counts the time down meanwhile.
+    const segTitle = (k, nextK) => nextK >= 0 ? t('Next: {0}', setLabel(e.id, e.sets[nextK], e.target, unitSpeed)) : t('Cardio done: {0}', name)
+    const labelOf = k => e.sets.length > 1 ? t('{0} · segment {1} of {2}', name, k + 1, e.sets.length) : name
+    const segs = [{ sec, title: segTitle(i, nextAt), cardTitle: labelOf(i) }]
+    for (let k = chainNext(e, i); k != null && segs.length < MAX_SEGMENTS; k = chainNext(e, k)) {
+      segs.push({ sec: Math.max(60, Math.round((Number(e.sets[k].min) || 0) * 60)), title: segTitle(k, e.sets.findIndex((x, q) => q > k && !x.done && !isWarmupRow(x))), cardTitle: labelOf(k) })
+    }
+    const alert = cardioAlert(segs)
+    useUI.getState().startWork(sec, label, cardioDone(owner, sec, onFocusProgress), owner, { detail, next, overtime: false, alert, startedAt })
     holdAt = { owner, idx, i }
   }
-  const cardioDone = (owner, plan, onFocusProgress) => (elapsed, { abandoned = false, chimed = false } = {}) => {
+  const cardioDone = (owner, plan, onFocusProgress) => (elapsed, { abandoned = false, chimed = false, endedAt = null } = {}) => {
     const { idx } = owner
     const mine = holdAt?.owner === owner
     const i = mine ? holdAt.i : owner.i
@@ -2000,7 +2010,9 @@ function ActiveWorkout() {
     if (!live?.sets[i]) return
     const chain = live.sets[i].done ? null : chainNext(live, i)
     if (!live.sets[i].done) toggle(idx, i, undefined, { quiet: chimed, onFocusProgress, noRest: chain != null })
-    if (chain != null) startCardio(idx, chain, onFocusProgress)
+    // `endedAt`: when it ran out by the clock. A phone that was away rang the next ones itself; this
+    // one picks up from where the clock is now.
+    if (chain != null) startCardio(idx, chain, onFocusProgress, endedAt)
   }
   // Choosing a plan (components/CardioPlansSheet.jsx): its segments become the rows still to do,
   // after any already done. The grade only goes on where the exercise has one.

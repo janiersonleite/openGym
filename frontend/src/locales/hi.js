@@ -3731,4 +3731,5 @@ export default {
   "{0}× · last {1}": "{0}× · आखिरी बार {1}",
   "Favourite this exercise": "यह एक्सरसाइज़ पसंदीदा बनाएँ",
   "Comes first in the exercise lists": "सूचियों में सबसे पहले दिखती है",
+  "Cardio done: {0}": "कार्डियो पूरा: {0}",
 }

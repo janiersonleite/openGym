@@ -80,6 +80,7 @@ public class RestAlertPlugin extends Plugin {
                 call.getString("plus", "+ 15s"),
                 call.getString("skip", "Skip")
         );
+        RestAlert.cdPlain = Boolean.TRUE.equals(call.getBoolean("plain", Boolean.FALSE));
         RestAlert.schedule(
                 ctx.getApplicationContext(),
                 at,

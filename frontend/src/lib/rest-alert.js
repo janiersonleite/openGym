@@ -45,10 +45,11 @@ export function buildCues(cues) {
   return cues
     .filter(c => c && Number.isFinite(c.dt) && c.dt >= 0 && typeof c.title === 'string')
     .slice(0, MAX_CUES)
-    .map(c => ({ dt: Math.round(c.dt), title: c.title }))
+    // `cd` (cardio segments, lib/cardio-chain.js): a countdown card, titled `cdTitle`, runs up to this alert.
+    .map(c => (c.cd === true ? { dt: Math.round(c.dt), title: c.title, cd: true, cdTitle: typeof c.cdTitle === 'string' ? c.cdTitle : '' } : { dt: Math.round(c.dt), title: c.title }))
 }
 
-export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, cues = null, countdown = true, now = Date.now() } = {}) {
+export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, cues = null, countdown = true, plain = false, now = Date.now() } = {}) {
   if (typeof at !== 'number' || !(at > now)) return null
   // Settings → Sound (#306): one of lib/sound.js REST_SOUNDS; without one, `classic` decides, as before.
   const kind = Object.hasOwn(REST_SOUNDS, tone) ? tone : classic === true ? 'classic' : 'chime'
@@ -84,6 +85,8 @@ export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, so
     importance: 'high',
     cues: buildCues(cues),
     countdown: countdown !== false,
+    // A cardio segment's card has no rest buttons (they would act on a rest).
+    plain: plain === true,
   }
 }
 
@@ -115,7 +118,7 @@ const restPlugin = () => pluginP || (pluginP = (async () => {
 export function armRestAlert(at, opts = {}) {
   if (!MOBILE) return Promise.resolve(false)
   const mine = ++token
-  const alert = buildRestAlert({ at, title: opts.title, countdownTitle: opts.countdownTitle, totalSec: opts.totalSec, accent: opts.accent, sound: opts.sound, classic: opts.classic === true, tone: opts.tone, vibrate: opts.vibrate !== false, alarmBuzz: !!opts.alarmBuzz, cues: opts.cues, countdown: opts.countdown !== false })
+  const alert = buildRestAlert({ at, title: opts.title, countdownTitle: opts.countdownTitle, totalSec: opts.totalSec, accent: opts.accent, sound: opts.sound, classic: opts.classic === true, tone: opts.tone, vibrate: opts.vibrate !== false, alarmBuzz: !!opts.alarmBuzz, cues: opts.cues, countdown: opts.countdown !== false, plain: opts.plain === true })
   if (!alert) return Promise.resolve(false)
   // Outside the chain and never awaited: the alarm, its tone and the alarm buzz do not need the
   // notification permission, and a dialog left open while the phone is put away must not hold
@@ -287,6 +290,7 @@ async function deliver(alert) {
     ink: alert.ink,
     cues: alert.cues,
     countdown: alert.countdown,
+    plain: alert.plain,
   })
   return 'native'
 }

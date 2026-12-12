@@ -3731,4 +3731,5 @@ export default {
   "{0}× · last {1}": "{0}× · son: {1}",
   "Favourite this exercise": "Bu egzersizi favorilere ekle",
   "Comes first in the exercise lists": "Listelerde ilk sırada çıkar",
+  "Cardio done: {0}": "Kardiyo bitti: {0}",
 }

@@ -3731,4 +3731,5 @@ export default {
   "{0}× · last {1}": "{0}× · 最近一次 {1}",
   "Favourite this exercise": "收藏这个动作",
   "Comes first in the exercise lists": "排在列表最前面",
+  "Cardio done: {0}": "有氧完成：{0}",
 }

@@ -3731,4 +3731,5 @@ export default {
   "{0}× · last {1}": "{0}회 · 마지막 {1}",
   "Favourite this exercise": "이 운동을 즐겨찾기에 추가",
   "Comes first in the exercise lists": "목록 맨 위에 나옵니다",
+  "Cardio done: {0}": "유산소 완료: {0}",
 }

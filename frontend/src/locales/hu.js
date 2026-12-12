@@ -3734,4 +3734,5 @@ export default {
   "{0}× · last {1}": "{0}× · utoljára {1}",
   "Favourite this exercise": "Gyakorlat kedvencnek jelölése",
   "Comes first in the exercise lists": "A listák elején jelenik meg",
+  "Cardio done: {0}": "Kardió kész: {0}",
 }

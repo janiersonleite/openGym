@@ -3742,4 +3742,5 @@ export default {
   "{0}× · last {1}": "{0}× · ล่าสุด {1}",
   "Favourite this exercise": "เพิ่มท่านี้เป็นรายการโปรด",
   "Comes first in the exercise lists": "ขึ้นก่อนในรายการ",
+  "Cardio done: {0}": "คาร์ดิโอเสร็จแล้ว: {0}",
 }

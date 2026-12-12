@@ -61,6 +61,12 @@ public final class RestAlert {
     // Timed holds that run themselves (lib/auto-holds.js): the alerts after this one, as JSON
     // [{ dt, title }], each dt in ms after this alert's own time. Empty: a plain rest.
     private static String lastCues = "";
+    // Cardio segments (lib/cardio-chain.js): the countdown card has no rest buttons (they would
+    // act on a rest, not on the segment), and a chain keeps the card running from one segment's
+    // end to the next: chainNext leaves the next card here for fire() to start once the alert is up.
+    static volatile boolean cdPlain = false;
+    private static long nextCdEnd = 0, nextCdTotal = 0;
+    private static String nextCdTitle = "";
     private static int lastAccent = 0xFF30D158;
     private static int lastInk = 0xFF000000;
     static final int COUNTDOWN_ID = 41;
@@ -150,6 +156,7 @@ public final class RestAlert {
      * chain is over or the page called it off.
      */
     static void chainNext(Context ctx, Intent fired) {
+        nextCdEnd = 0;
         String cues = fired.getStringExtra("cues");
         if (cues == null || cues.length() <= 2) return;
         try {
@@ -165,6 +172,10 @@ public final class RestAlert {
                 JSONObject r = new JSONObject();
                 r.put("dt", Math.max(0, c.optLong("dt", 0) - dt));
                 r.put("title", c.optString("title", ""));
+                if (c.optBoolean("cd", false)) {
+                    r.put("cd", true);
+                    r.put("cdTitle", c.optString("cdTitle", ""));
+                }
                 rest.put(r);
             }
             String title = first.optString("title", "");
@@ -183,6 +194,11 @@ public final class RestAlert {
             next.putExtra("cues", rest.toString());
             lastAlertTitle = title;
             lastCues = rest.toString();
+            if (first.optBoolean("cd", false)) {
+                nextCdEnd = at;
+                nextCdTotal = Math.max(1000, dt);
+                nextCdTitle = first.optString("cdTitle", "");
+            }
             PendingIntent pi = PendingIntent.getBroadcast(ctx, NOTIFICATION_ID, next, FLAGS);
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             try {
@@ -287,6 +303,11 @@ public final class RestAlert {
             // foreground, and a process that has just dropped out of it can be frozen or cut
             // off mid-tone with the screen off.
             stopCountdown(ctx);
+            // A cardio chain: the card goes on, counting down the next segment.
+            if (nextCdEnd > System.currentTimeMillis()) {
+                startCountdown(ctx, nextCdEnd, nextCdTotal, nextCdTitle);
+                nextCdEnd = 0;
+            }
         } finally {
             if (cpu != null && cpu.isHeld()) cpu.release();
         }
@@ -535,6 +556,12 @@ public final class RestAlert {
         RemoteViews expanded = new RemoteViews(ctx.getPackageName(), R.layout.rest_countdown_big);
         fillClock(expanded, clock, max, left, accent, paused, base);
         applyAccent(expanded, accent, ink);
+        if (cdPlain) {
+            expanded.setViewVisibility(R.id.rest_pause, View.GONE);
+            expanded.setViewVisibility(R.id.rest_minus, View.GONE);
+            expanded.setViewVisibility(R.id.rest_plus, View.GONE);
+            expanded.setViewVisibility(R.id.rest_skip, View.GONE);
+        }
         expanded.setTextViewText(R.id.rest_pause, paused ? resume : pause);
         expanded.setTextViewText(R.id.rest_minus, minus);
         expanded.setTextViewText(R.id.rest_plus, plus);

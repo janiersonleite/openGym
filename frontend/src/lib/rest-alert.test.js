@@ -76,3 +76,13 @@ describe('rest alert outside the mobile build', () => {
     disarmRestAlert()
   })
 })
+
+describe('cardio segments in the alert', () => {
+  it('keeps the countdown flag on a cue and marks the card plain', () => {
+    const now = 1_000_000
+    const a = buildRestAlert({ at: now + 1000, plain: true, cues: [{ dt: 5000, title: 'Next', cd: true, cdTitle: 'Seg 2' }, { dt: 9000, title: 'plain cue' }], now })
+    expect(a.plain).toBe(true)
+    expect(a.cues).toEqual([{ dt: 5000, title: 'Next', cd: true, cdTitle: 'Seg 2' }, { dt: 9000, title: 'plain cue' }])
+    expect(buildRestAlert({ at: now + 1000, now }).plain).toBe(false)
+  })
+})

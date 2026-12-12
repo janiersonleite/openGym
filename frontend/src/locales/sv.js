@@ -3778,4 +3778,5 @@ export default {
   "{0}× · last {1}": "{0}× · senast {1}",
   "Favourite this exercise": "Favoritmarkera den här övningen",
   "Comes first in the exercise lists": "Visas först i listorna",
+  "Cardio done: {0}": "Konditionen klar: {0}",
 }

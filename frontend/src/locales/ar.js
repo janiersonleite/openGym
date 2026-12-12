@@ -3786,4 +3786,5 @@ export default {
   "{0}× · last {1}": "{0}× · آخر مرة {1}",
   "Favourite this exercise": "أضف هذا التمرين إلى المفضلة",
   "Comes first in the exercise lists": "يظهر أولًا في القوائم",
+  "Cardio done: {0}": "انتهى الكارديو: {0}",
 }

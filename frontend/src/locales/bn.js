@@ -3810,4 +3810,5 @@ export default {
   "{0}× · last {1}": "{0}× · শেষবার {1}",
   "Favourite this exercise": "এই ব্যায়াম প্রিয় করুন",
   "Comes first in the exercise lists": "তালিকায় আগে দেখায়",
+  "Cardio done: {0}": "কার্ডিও শেষ: {0}",
 }

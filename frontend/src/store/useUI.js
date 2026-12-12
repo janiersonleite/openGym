@@ -79,6 +79,14 @@ const bookAutoChain = (start, at, owner) => {
   armRestAlert(at, { title: chain.title, totalSec: Math.max(1, Math.round((at - Date.now()) / 1000)), countdown: false, cues: chain.cues, ...alertPrefs(S) })
 }
 
+// A cardio segment (lib/cardio-chain.js): the phone counts it down in the notification and rings its
+// end, and the segments after it, with the screen off. Only the phone app, and not the tour.
+const bookCardio = (endsAt, totalSec, label, alert) => {
+  if (!MOBILE || useStore.getState().tourSandbox || !alert) return
+  const { S } = useStore.getState()
+  armRestAlert(endsAt, { title: alert.title, countdownTitle: alert.countdownTitle || label, totalSec, plain: true, cues: alert.cues, ...alertPrefs(S) })
+}
+
 const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window
 
 // Set the moment the tab goes hidden, never cleared here — timerTick/workTick read and
@@ -487,7 +495,7 @@ export const useUI = create((set, get) => ({
   // `startedAt`: a hold the chain starts (lib/auto-holds.js) begins when its count-in ended, which
   // a phone that was locked hears of late; its first tick then catches up from there. `auto`: the
   // hold is one that runs itself, so its bar offers the chain's controls.
-  startWork(sec, label, onDone, owner = null, { startedAt = null, auto = false, detail = null, next = null, overtime = null } = {}) {
+  startWork(sec, label, onDone, owner = null, { startedAt = null, auto = false, detail = null, next = null, overtime = null, alert = null } = {}) {
     get().abandonWork()   // a hold this one replaces keeps what it held, same as a rest replacing one
     get().stopRest()
     get().stopCountIn()
@@ -496,8 +504,9 @@ export const useUI = create((set, get) => ({
     const endsAt = from + total * 1000
     workDone = onDone
     pageHiddenAt = document.hidden ? Date.now() : null   // see startRest: a stale hide is not a catch-up
-    set({ work: { left: total, total, endsAt, label, overtime: overtime ?? useStore.getState().S.timedSetOvertime === true, ...(owner ? { owner } : {}), ...(auto ? { auto: true } : {}), ...(detail ? { detail } : {}), ...(next ? { next } : {}) } })
+    set({ work: { left: total, total, endsAt, label, overtime: overtime ?? useStore.getState().S.timedSetOvertime === true, ...(owner ? { owner } : {}), ...(auto ? { auto: true } : {}), ...(detail ? { detail } : {}), ...(next ? { next } : {}), ...(alert ? { alert } : {}) } })
     if (auto && owner) bookAutoChain('hold', endsAt, { ...owner, label, plan: total })
+    if (alert) bookCardio(endsAt, total, label, alert)
     runWork(set, get)
     // Started late (the phone was locked through the count-in): caught up now, not in a second.
     if (from < Date.now() - 1000) workTick?.()
@@ -546,7 +555,7 @@ export const useUI = create((set, get) => ({
     workDone = null
     set({ work: null })
     // The chain's alerts for this hold (its end, the ones after it) go with it.
-    if (wk?.auto && MOBILE) disarmRestAlert()
+    if ((wk?.auto || wk?.alert) && MOBILE) disarmRestAlert()
   },
   // Holding a hold where it is (a hold that runs itself, from its bar): the clock stops, and so do
   // the alerts booked for its end. Resume carries on from the seconds it held.
@@ -566,6 +575,7 @@ export const useUI = create((set, get) => ({
     const endsAt = resumedEnd(wk)
     set({ work: { ...rest, endsAt } })
     if (wk.auto && wk.owner) bookAutoChain('hold', endsAt, { ...wk.owner, label: wk.label, plan: wk.total })
+    if (wk.alert) bookCardio(endsAt, Math.max(1, Math.round((endsAt - Date.now()) / 1000)), wk.label, wk.alert)
     runWork(set, get)
   },
 

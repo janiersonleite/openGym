@@ -3728,4 +3728,5 @@ export default {
   "{0}× · last {1}": "{0}× · востаннє {1}",
   "Favourite this exercise": "Додати вправу до обраного",
   "Comes first in the exercise lists": "Показується першою в списках",
+  "Cardio done: {0}": "Кардіо завершено: {0}",
 }

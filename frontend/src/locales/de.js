@@ -3751,4 +3751,5 @@ export default {
   "{0}× · last {1}": "{0}× · zuletzt am {1}",
   "Favourite this exercise": "Diese Übung favorisieren",
   "Comes first in the exercise lists": "Steht in den Listen ganz oben",
+  "Cardio done: {0}": "Cardio fertig: {0}",
 }
