@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { BODYPARTS, allExercises, equipmentOf, searchExercises } from '../lib/exercises.js'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
@@ -9,23 +9,29 @@ import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import BodyMap from './BodyMap.jsx'
 import { Thumb } from './Media.jsx'
 import Icon from './Icon.jsx'
+import MuscleSuggestions from './MuscleSuggestions.jsx'
 import ExerciseViewToggle from './ExerciseViewToggle.jsx'
 import { Button } from './ui.jsx'
+import { useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
 import { favIds, isFav, sortFavouritesFirst } from '../lib/favourites.js'
 
 const FAV = '☆'
 
 // One explorer for the Library and every catalogue picker. Supplying `onPick` turns
-// a result into a selection; without it the explorer behaves like the normal Library.
-export default function MuscleExplorer({ onPick, onDetail, onPlan, pickIcon = 'plus', initial = null }) {
+// a result into a selection; without it the explorer behaves like the normal Library. With `onDo`
+// a muscle opens on a few suggestions, and the whole list is one tap further.
+export default function MuscleExplorer({ onPick, onDetail, onPlan, onDo, pickIcon = 'plus', initial = null }) {
   const S = useStore(s => s.S)
   const [selected, setSelected] = useState(initial)
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
   const [shown, setShown] = useState(40)
+  const [listAll, setListAll] = useState(false)
   const [showAll, setShowAll] = useState(false)   // ignore the active equipment profile for this session
+  const strip = useRef(null)
+  useRevealActiveChip(strip, selected)   // a tap on the body scrolls the muscle's name into view
   const moreRef = useAutoMore(() => setShown(s => s + 40))
   // Same rule as the Library and the picker: the active equipment profile narrows the catalogue
   // (and the per-muscle counts) unless the user asks for everything.
@@ -37,7 +43,7 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan, pickIcon = 'p
   const counts = useMemo(() => Object.fromEntries(MUSCLES.map(m => [m,
     catalog.filter(e => musclesOf(e)[m]).length
   ])), [catalog])
-  const pick = muscle => { setSelected(muscle === selected ? null : muscle); setEq(''); setShown(40) }
+  const pick = muscle => { setSelected(muscle === selected ? null : muscle); setEq(''); setShown(40); setListAll(false) }
   const targeted = selected ? catalog.filter(e => musclesOf(e)[selected]) : []
   // The picker's Favourites chip (#669), here for the chosen muscle: '☆' in place of a body part.
   const favOn = bp === FAV
@@ -61,8 +67,8 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan, pickIcon = 'p
       </button>
     </div>}
     <div className="card">
-      <BodyMap className="tappable" body={S.body} selected={selected} onMuscle={pick} />
-      <div className="chips" style={{ marginTop: 10 }}>
+      <BodyMap className={'tappable' + (onDo ? ' pick' : '')} body={S.body} selected={selected} onMuscle={pick} />
+      <div className="chips" ref={strip} style={{ marginTop: 10 }}>
         {MUSCLES.map(m => <button key={m} className={'chip' + (selected === m ? ' on' : '')}
           aria-pressed={selected === m} onClick={() => pick(m)}>
           {t(MUSCLE_NAME[m])} <span className="dim">{counts[m]}</span>
@@ -72,7 +78,10 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan, pickIcon = 'p
 
     {!selected && onPick && <div className="empty"><div className="ico"><Icon name="figureStrength" /></div>{t('Choose a muscle to see exercises that train it.')}</div>}
 
-    {selected && <>
+    {selected && onDo && !listAll && <MuscleSuggestions muscle={selected} list={catalog} total={targeted.length}
+      onDo={onDo} onPlan={onPlan} onAll={() => setListAll(true)} />}
+
+    {selected && (!onDo || listAll) && <>
       <div className="row between" style={{ margin: '2px 0 10px' }}>
         <h4 className="sec" style={{ margin: 0 }}>{t('Exercises for {0}', t(MUSCLE_NAME[selected]))}</h4>
         <Button size="sm" variant="ghost" onClick={() => pick(selected)}>{t('Clear selection')}</Button>

@@ -26,6 +26,17 @@ function useBodyPaths() {
   return paths
 }
 
+// A tap that lands beside a muscle, on the outline or in the gap between two, still means the nearest
+// one: the shins and the hip flexors are a few pixels wide on a phone.
+function nearestMuscle(svg, x, y) {
+  for (const r of [5, 10, 16]) for (let a = 0; a < 8; a++) {
+    const el = document.elementFromPoint?.(x + r * Math.cos(a * Math.PI / 4), y + r * Math.sin(a * Math.PI / 4))
+    const m = el && svg.contains(el) && el.closest('[data-muscle]')
+    if (m) return m.getAttribute('data-muscle')
+  }
+  return null
+}
+
 function View({ view, levels, onMuscle, selected }) {
   const activate = (event, slug) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
@@ -33,7 +44,12 @@ function View({ view, levels, onMuscle, selected }) {
     onMuscle(slug)
   }
   return (
-    <svg className="bm-v" viewBox={view.vb} role={onMuscle ? 'group' : 'img'}>
+    <svg className="bm-v" viewBox={view.vb} role={onMuscle ? 'group' : 'img'}
+      onClick={onMuscle ? event => {
+        if (event.target.closest('[data-muscle]')) return
+        const near = nearestMuscle(event.currentTarget, event.clientX, event.clientY)
+        if (near) onMuscle(near)
+      } : undefined}>
       {INERT.map(slug => (view.p[slug] || []).map((d, i) =>
         <path key={slug + i} className="bm-sil" d={d} />))}
       {MUSCLES.map(slug => (view.p[slug] || []).map((d, i) =>
@@ -41,6 +57,7 @@ function View({ view, levels, onMuscle, selected }) {
           key={slug + i}
           className={'bm-m l' + (levels[slug] || 0) + (selected === slug ? ' sel' : '')}
           d={d}
+          data-muscle={slug}
           onClick={onMuscle ? () => onMuscle(slug) : undefined}
           onKeyDown={onMuscle ? event => activate(event, slug) : undefined}
           role={onMuscle ? 'button' : undefined}

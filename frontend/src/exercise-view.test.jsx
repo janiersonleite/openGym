@@ -94,6 +94,9 @@ describe('exercise list or cards', () => {
     setView('cards')
     const host = render(<Muscles />)
     pickMuscle(host)
+    // The muscle opens on a few suggestions; the whole list is behind the button under them.
+    expect(host.querySelectorAll('[data-muscle-suggestions] .item')).toHaveLength(6)
+    act(() => [...host.querySelectorAll('button')].find(b => b.textContent.startsWith('See all')).click())
     expect(isCards(host)).toBe(true)
     expect(besideSearch(toggle(host))).toBe(true)
     expect(toggle(host).closest('.hdr')).toBeNull()
