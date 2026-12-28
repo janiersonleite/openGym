@@ -52,6 +52,10 @@ describe('the docked set button', () => {
     expect(useUI.getState().work).toBeTruthy()
     expect(sets(0)[0].done).toBe(false)
   })
+  it('says reps when there is no weight to show', () => {
+    mount([entry('0662', [{ w: 0, r: 12, done: false }])])
+    expect(dock().textContent).toBe('Complete set 1 · 12 reps')
+  })
   it('goes away with everything done, and Finish is the accent button only then', () => {
     mount([entry('0025', [{ w: 42.5, r: 5, done: false }])])
     expect(host.querySelector('.whdr-finish').classList.contains('primary')).toBe(false)

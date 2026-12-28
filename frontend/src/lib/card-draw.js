@@ -4,6 +4,8 @@
 // lib/share-image.js gets the picture out of the app. No exercise picture or clip is ever drawn
 // on a card (the licence keeps those inside the app, NOTICE.md).
 
+import { appName, UPSTREAM } from './app-name.js'
+
 // 9:16 for Stories and Reels, 1:1 for a feed or a chat.
 export const FORMATS = { story: { width: 1080, height: 1920 }, square: { width: 1080, height: 1080 } }
 export const FORMAT_IDS = Object.keys(FORMATS)
@@ -80,6 +82,9 @@ export function drawBrand(ctx, { x, y, width, colors, family, size = 40 }) {
   ctx.textAlign = 'left'
   ctx.font = `800 ${size}px ${family}`
   ctx.fillStyle = colors.label
+  // openGym is written in two colours next to its site; a fork's name in one, and without a site.
+  const own = appName() !== UPSTREAM
+  if (own) { ctx.fillText(appName(), tx, y); return }
   ctx.fillText('open', tx, y)
   tx += ctx.measureText('open').width
   ctx.fillStyle = colors.accText || colors.acc

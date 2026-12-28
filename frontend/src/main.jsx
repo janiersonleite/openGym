@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import { APP_NAME, setAppName } from './lib/app-name.js'
 import { MOBILE } from './lib/mobile.js'
 import { useStore } from './store/useStore.js'
 import { startMediaSync } from './lib/media-sync.js'
@@ -22,6 +23,8 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 
 // The web build lets people pinch to zoom; on iOS a focused small field must not zoom the page.
 if (!MOBILE) guardFocusZoom()
+
+setAppName(APP_NAME)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode><App /></StrictMode>

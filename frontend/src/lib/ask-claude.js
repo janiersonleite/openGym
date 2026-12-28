@@ -8,6 +8,7 @@ import { exerciseFor } from './export-csv.js'
 import { hasCompletedWork, isWarmupRow, isSideSet } from './workout-model.js'
 import { best1RM } from './onerm.js'
 import { fmtNum, isoOf, todayISO, uid } from './format.js'
+import { appName } from './app-name.js'
 import { resolveExercise } from './log-workout.js'
 
 export const PERIODS = [30, 90, 365, 0] // days back; 0 is everything
@@ -49,7 +50,7 @@ export function askSummary(S, opts = {}, today = todayISO()) {
   const ws = (S?.workouts || []).filter(w => inRange(workoutDay(w)))
     .sort((a, b) => (workoutDay(a) === workoutDay(b) ? (a.start || 0) - (b.start || 0) : workoutDay(a) < workoutDay(b) ? -1 : 1))
   const L = []
-  L.push('# My training history (openGym)')
+  L.push(`# My training history (${appName()})`)
   L.push(`Unit: ${unit}. Period: ${from ? `${from} to ${today}` : `everything until ${today}`}. Workouts: ${ws.length}.`)
   const goal = clean(o.goal).slice(0, GOAL_MAX)
   if (goal) L.push(`Goal and context: ${goal}`)

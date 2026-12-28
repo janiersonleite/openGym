@@ -24,6 +24,9 @@ const mount = (props = {}) => {
 }
 afterEach(() => { if (root) act(() => root.unmount()); if (host) host.remove(); root = host = null })
 
+// Opens the first exercise's preview and confirms the swap.
+const confirm = () => act(() => host.querySelector('[data-similar-confirm]').click())
+
 describe('SimilarSheet', () => {
   it('lists exercises of the same muscle, never the exercise itself', () => {
     const ex = mount()
@@ -34,10 +37,20 @@ describe('SimilarSheet', () => {
     expect(host.textContent).not.toContain(` ${ex.id}`)
   })
 
-  it('hands the tapped exercise over and closes', () => {
+  it('a tap shows the exercise and changes nothing; its button swaps and closes', () => {
     const onPick = vi.fn(), close = vi.fn()
     mount({ onPick, close })
+    const name = host.querySelector('.item-open .tt').textContent
     act(() => host.querySelector('.item-open').click())
+    expect(host.querySelector('[data-exercise-preview] h3').textContent).toBe(name)
+    expect(onPick).not.toHaveBeenCalled()
+    expect(close).not.toHaveBeenCalled()
+    // Back to the same list, still nothing swapped.
+    act(() => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Back to the list').click())
+    expect(host.querySelectorAll('.item').length).toBeGreaterThan(0)
+    expect(onPick).not.toHaveBeenCalled()
+    act(() => host.querySelector('.item-open').click())
+    confirm()
     expect(onPick).toHaveBeenCalledTimes(1)
     expect(close).toHaveBeenCalled()
     expect(onPick.mock.calls[0][0].tg).toBeTruthy()
@@ -48,13 +61,13 @@ describe('SimilarSheet', () => {
     act(() => root.unmount()); host.remove()
     const probe = vi.fn()
     act(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); root.render(<SimilarSheet close={vi.fn()} ex={first} onPick={probe} />) })
-    act(() => host.querySelector('.item-open').click())
+    act(() => host.querySelector('.item-open').click()); confirm()
     const top = probe.mock.calls[0][0].id
     act(() => root.unmount()); host.remove()
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
     const probe2 = vi.fn()
     act(() => root.render(<SimilarSheet close={vi.fn()} ex={first} skip={[top]} onPick={probe2} />))
-    act(() => host.querySelector('.item-open').click())
+    act(() => host.querySelector('.item-open').click()); confirm()
     expect(probe2.mock.calls[0][0].id).not.toBe(top)
   })
 

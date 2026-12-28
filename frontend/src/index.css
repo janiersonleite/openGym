@@ -2202,6 +2202,11 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .hm-strength .bm-m.l4{fill:var(--yellow);filter:drop-shadow(0 0 1.5px var(--yellow))}
 .hm-strength .hm-c.l4{background:var(--yellow)}
 
+.preview-steps{margin:0;padding-inline-start:20px;color:var(--label-2);line-height:1.45}
+.preview-steps li{margin-bottom:6px}
+h4.sec.sugg-h{font-size:var(--fs-body);font-weight:600;color:var(--label);margin:6px 0 10px}
+/* A picked muscle with nothing else shaded is filled, so it reads from across the bench. */
+.bodymap.pick .bm-m.sel{fill:var(--acc)}
 .bm-m.sel{stroke:var(--label);stroke-width:7}
 .bodymap.tappable .bm-m{cursor:pointer}
 .bodymap.tappable .bm-m:focus-visible{outline:none;stroke:var(--label);stroke-width:7;filter:drop-shadow(0 0 2px var(--surface))}

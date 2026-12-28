@@ -7,7 +7,7 @@ import { activeProfile, exAvailable, ALL_EQUIPMENT, newProfile, profileEquipment
 import { activeGym, gymsOf, gymLabel, copyInventory, gymHasStack } from './lib/gym-inventory.js'
 import { autoGymHere } from './lib/gym-auto.js'
 import { fmtDate, fmtDateRange, fmtNum, fmtPlate, exerciseNameText, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, routineCount, setsWorkCount, DAYN, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, sessionVolume, countsWarmups, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, pickedExerciseConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
+import { lastEntryFor, bestWeightFor, bestWeightForEntry, buildSets, effectiveRoutineIds, workoutDay, workoutVolume, sessionVolume, countsWarmups, setsDone, setsDoneActive, setUnitsTotal, lastBW, sessionSections, setLabel, defaultConfig, pickedExerciseConfig, freestyleConfig, cleanupSg, modeOf, effortOf, EFFORT, capEffort, stepEffort, isBw, isPerSide, sideReps, workSetsDone, applyIntensifierPlan, MAX_PLANNED_WARMUPS, NOTE_MAX } from './lib/history.js'
 import { usesBar, hasBarOverride, isNoBar, barTypeWeight, ownBarDefault, barPicks, withBarDefault, withStandardBars, defaultBarWeight, BAR_TYPES } from './lib/bar.js'
 import { PLATE_SIZES, pairsOf, ownsPlates, withPlatePairs, withStandardPlates, withLoadKind, loadKindFor, baseWeightFor, dropGrid } from './lib/plates.js'
 import { toScale, rirOf, EFFORT_PRESETS, effortColor } from './lib/effort.js'
@@ -85,6 +85,7 @@ import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst } from './lib/fav
 import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf } from './lib/session-start.js'
 import { finishCompare, finishCardio } from './lib/finish-compare.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
+import { appName } from './lib/app-name.js'
 import { joinSessionNoProg } from './lib/session-noprog.js'
 import { buildCombinedEntries, deriveSessionName } from './lib/session-merge.js'
 import { workoutsOn, backfillStart, backfillEnd, completeBackfill, historyAsOf, sessionHistory } from './lib/backfill.js'
@@ -1915,6 +1916,29 @@ export function toggleFavouriteExercise(id) {
   return on
 }
 
+/**
+ * "Do it now" from the body map: into the workout in progress, after everything it already has, or
+ * a freestyle workout started with it. Built as the picker adds one: last time's rows, or the default.
+ */
+export function doExerciseNow(ex) {
+  const add = () => {
+    update(s => {
+      if (!s.active) return
+      const cfg = pickedExerciseConfig(ex.id)
+      const seed = freestyleConfig(sessionHistory(s), { id: ex.id, ...cfg })
+      s.active.entries.push(joinSessionNoProg(s.active, { id: ex.id, ...buildSessionEntry(s, ex.id, seed || cfg, null, null) }))
+      s.active.cur = s.active.entries.length - 1
+    })
+    toast(t('“{0}” added to {1}', exerciseNameText(ex), S().active?.name || t('Freestyle')))
+  }
+  const st = S()
+  if (st.active?.editingWorkoutId) { toast(t('Finish your current workout first')); return }
+  if (st.active) { add(); navToWorkout(); return }
+  const go = bw => { beginWorkout([], bw); add() }
+  if (st.weighIn === false || !isOn(st, 'body')) go(null)
+  else bwSheet({ required: true, onDone: go })
+}
+
 export function similarActiveWorkoutExercise(index) {
   const active = S().active
   const cur = active?.entries?.[index]
@@ -2562,7 +2586,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, onSimilar, close,
         when the machine is taken. */}
     {backupsEditable && <>
       {onSimilar && <div className="sect-b" style={{ marginBottom: 6 }}>
-        <Row icon="swap" iconTint="var(--blue)" title={t('Similar exercises')} subtitle={t('Same muscle, one tap to swap')} accessory="chevron"
+        <Row icon="swap" iconTint="var(--blue)" title={t('Similar exercises')} subtitle={t('Same muscle. See the movement, then swap')} accessory="chevron"
           onClick={() => ui().openSheet(done => <SimilarSheet ex={ex} close={done} skip={[]}
             backups={c.subs || []} onBackup={b => setC(x => ({ ...x, subs: cleanBackups([...(x.subs || []), b.id], ex.id, id => !!EXIDX[id]) }))}
             onPick={b => { close(); onSimilar(b) }} />)} />
@@ -3350,7 +3374,7 @@ function ShareWorkoutImage({ w, close }) {
   const day = workoutDay(w) || todayISO()
   const model = useMemo(() => workoutCardModel(w, { unit: st.unit, nameOf: shareNameOf, warmups, streak: streakInfo(st, day).current }), [w, st.unit, warmups, st.workouts, st.weekStart, day]) // eslint-disable-line react-hooks/exhaustive-deps
   return <ShareCardSheet title={t('Share workout')} close={close} toast={toast}
-    name={'opengym-workout-' + day + '.png'} shareTitle={w.name || 'openGym'}
+    name={'opengym-workout-' + day + '.png'} shareTitle={w.name || appName()}
     deps={[model, withMap, st.body]}
     render={pref => workoutCardImage(model, { ...pref, map: withMap, body: st.body })}>
     {model.levels && <div className="sect-b" style={{ marginBottom: 12 }}>

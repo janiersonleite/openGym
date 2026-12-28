@@ -89,6 +89,6 @@ jobs:
           notes=$(git log -10 --pretty='- %s' | grep -v '^- Merge' || true)
           gh release create "${{ steps.pack.outputs.tag }}" "${{ steps.pack.outputs.apk }}" "${{ steps.pack.outputs.apk }}.sha256" \
             --target "${{ github.sha }}" \
-            --title "openGym ${{ steps.pack.outputs.tag }}" \
+            --title "Forja ${{ steps.pack.outputs.tag }}" \
             --notes "$notes" \
             --latest

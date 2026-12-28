@@ -157,6 +157,9 @@ describe('Settings — footer', () => {
   it('links the source code to its home on GitHub, on About & updates', () => {
     act(() => root.render(<Settings page="about" />))
     const link = [...host.querySelectorAll('a')].find(a => a.textContent === 'Source code')
-    expect(link.getAttribute('href')).toBe('https://github.com/DuarteSantos8/openGym')
+    expect(link.getAttribute('href')).toBe('https://github.com/janiersonleite/openGym')
+    // The project this one is built on is named and linked beside it.
+    expect(host.querySelector('.sp-version a[href="https://github.com/DuarteSantos8/openGym"]')).toBeTruthy()
+    expect(host.textContent).toContain('Based on openGym by Duarte Santos')
   })
 })

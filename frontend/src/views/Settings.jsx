@@ -76,6 +76,7 @@ import { presetCopy } from '../lib/modules-copy.js'
 import { reportSheet } from '../components/ReportSheet.jsx'
 import { csvExportSheet } from '../components/CsvExportSheet.jsx'
 import { exportAllSheet } from '../components/ExportAllSheet.jsx'
+import { appName, SOURCE_URL, UPSTREAM } from '../lib/app-name.js'
 import { askClaudeSheet } from '../components/AskClaudeSheet.jsx'
 import { dataHealthSheet } from '../components/DataHealthSheet.jsx'
 import GymReminderPage, { GymEditPage, GymFindPage } from './GymReminder.jsx'
@@ -1194,8 +1195,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           build there is no address bar and no about box, so without this there is no way to tell
           which build you are running, or whether an update actually installed. */}
       <div className="dim small sp-version">
-        openGym v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
-        <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener">{t('Source code')}</a><br />
+        {appName()} v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
+        <a href={SOURCE_URL} target="_blank" rel="noopener">{t('Source code')}</a><br />
+        {/* This app is a modified openGym: the AGPL asks for that to be said, and it is only fair. */}
+        {t('Based on {0} by Duarte Santos', UPSTREAM)} · <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener">GitHub</a><br />
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated */}
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a>, gymvisual.com.
         Media licensed for use in openGym only; see <a href="https://github.com/DuarteSantos8/openGym/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>
@@ -1346,7 +1349,7 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go, entryKey }) {
             value={t('Admin')} accessory="chevron" onClick={() => nav('/admin', { state: { section: 'coach' } })} className="sp-root-row" />}
         </Section>
       ))}
-      <div className="dim small sp-version">openGym v{__APP_VERSION__}</div>
+      <div className="dim small sp-version">{appName()} v{__APP_VERSION__}</div>
     </>}
   </div>
 }

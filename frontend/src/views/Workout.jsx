@@ -492,7 +492,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       { items: [
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), sub: entry.note || undefined, onClick: () => exerciseNoteSheet(entryIdx) },
         onSwap && { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
-        onSimilar && { icon: 'swap', label: t('Similar exercises'), sub: t('Same muscle, one tap to swap'), onClick: onSimilar, disabled: busy },
+        onSimilar && { icon: 'swap', label: t('Similar exercises'), sub: t('Same muscle. See the movement, then swap'), onClick: onSimilar, disabled: busy },
         { icon: favNow ? 'starFill' : 'star', label: favNow ? t('Remove from favourites') : t('Favourite this exercise'), sub: favNow ? undefined : t('Comes first in the exercise lists'), onClick: () => toggleFavouriteExercise(entry.id) },
         // The slot's planned backups (#649), one tap each: the machine is taken, the plan says what next.
         ...(onSwapBackup ? backups.map(b => ({ icon: 'swap', label: t('Swap to {0}', exerciseNameText(b)), sub: t('Planned backup, same sets and reps'), onClick: () => onSwapBackup(b.id), disabled: busy })) : []),
@@ -2502,7 +2502,7 @@ function ActiveWorkout() {
       onClick: () => (mode === 'time' ? startTimed(next.idx, next.i) : startCardio(next.idx, next.i)),
     }
     const one = next.side ? row.sides[next.side] : row
-    const nums = (one.w > 0 ? `${fmtPlate(one.w)} ${exUnitOf(S, id)} × ` : '') + (one.r || 0)
+    const nums = one.w > 0 ? `${fmtPlate(one.w)} ${exUnitOf(S, id)} × ${one.r || 0}` : tn('{0} rep', '{0} reps', one.r || 0)
     const what = isWarmupRow(row) ? t('Complete warm-up') : t('Complete set {0}', no)
     return { kind: 'tick', icon: 'check', label: [what, next.side && (next.side === 'L' ? t('Left') : t('Right')), nums].filter(Boolean).join(' · '),
       onClick: () => checkedToggle(next.idx, next.i, next.side) }

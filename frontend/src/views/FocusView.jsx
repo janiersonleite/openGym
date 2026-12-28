@@ -254,7 +254,7 @@ export default function FocusView({
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: addRow(onAddWarmup) },
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
         { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
-        onSimilar && { icon: 'swap', label: t('Similar exercises'), sub: t('Same muscle, one tap to swap'), onClick: onSimilar, disabled: busy },
+        onSimilar && { icon: 'swap', label: t('Similar exercises'), sub: t('Same muscle. See the movement, then swap'), onClick: onSimilar, disabled: busy },
         { icon: isFav(live, entry.id) ? 'starFill' : 'star', label: isFav(live, entry.id) ? t('Remove from favourites') : t('Favourite this exercise'), sub: isFav(live, entry.id) ? undefined : t('Comes first in the exercise lists'), onClick: () => toggleFavouriteExercise(entry.id) },
         { icon: 'history', label: t('History'), onClick: () => exerciseHistorySheet(entry.id) },
       ] },
