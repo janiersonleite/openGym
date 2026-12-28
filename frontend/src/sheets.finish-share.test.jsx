@@ -63,6 +63,6 @@ describe('finish summary: Share', () => {
     await settle()
     expect(host.querySelector('h3').textContent).toBe('Share workout')
     const labels = [...host.querySelectorAll('.share-opts button')].map(b => b.textContent)
-    expect(labels).toEqual(['Story 9:16', 'Square 1:1', 'Dark', 'Light'])
+    expect(labels).toEqual(['Story 9:16', 'Square 1:1', 'Dark', 'Light', 'Neon'])
   })
 })

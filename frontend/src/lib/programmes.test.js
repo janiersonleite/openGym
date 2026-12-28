@@ -5,7 +5,7 @@ import {
   normalizeProgramme, programmesOf, newProgramme, saveProgramme, deleteProgramme, resizeWeeks, stepWeek,
   programmeStatus, startProgramme, pauseProgramme, resumeProgramme, endProgramme, repeatProgramme,
   programmeSlot, pctWeight, importedProgramme, bundleProgramme, programmeRoutineIds, MAX_WEEKS, rpeAs, cleanWeek,
-  IMPORT_MAX_SEQUENCE, IMPORT_MAX_TARGETS, IMPORT_MAX_PROGRAMMES,
+  IMPORT_MAX_SEQUENCE, IMPORT_MAX_TARGETS, IMPORT_MAX_PROGRAMMES, fourWeekBlock, deloadNext,
 } from './programmes.js'
 import { buildSessionEntries } from './session-start.js'
 import { buildCompletedWorkout } from './finish-workout.js'
@@ -430,5 +430,38 @@ describe('a programme in a plan file (plan-share.js)', () => {
     saveProgramme(s, block())
     const file = buildProgrammeBundle(s, 'P')
     expect(parsePlan({ ...file, programmes: Array(100).fill(file.programmes[0]) }).programmes).toHaveLength(IMPORT_MAX_PROGRAMMES)
+  })
+})
+
+describe('fourWeekBlock', () => {
+  it('climbs from RPE 7 to 9 and ends on a deload week, over today\'s schedule', () => {
+    const p = fourWeekBlock(state(), 'Block', 5)
+    expect(p.weeks).toEqual([{ rpe: 7 }, { rpe: 8 }, { rpe: 9 }, { deload: true }])
+    expect(p.name).toBe('Block')
+    expect(p.days).toEqual({ 1: ['C'] })
+  })
+})
+
+describe('deloadNext', () => {
+  const running = (weeks = [{}, {}, {}, {}]) => {
+    const s = state({ programmes: { P: { id: 'P', name: 'P', weeks, days: { 1: ['A'] } } } })
+    startProgramme(s, 'P', '2026-10-19')   // a Monday: week 1
+    return s
+  }
+  it('inserts a deload week right after the current one', () => {
+    const s = running()
+    expect(deloadNext(s, '2026-10-20')).toBe(true)
+    expect(s.programmes.P.weeks).toHaveLength(5)
+    expect(s.programmes.P.weeks[1]).toEqual({ deload: true })
+  })
+  it('does nothing when the next week already is a deload, in the last week, or with nothing running', () => {
+    expect(deloadNext(running([{}, { deload: true }, {}]), '2026-10-20')).toBe(false)
+    expect(deloadNext(running([{}, {}]), '2026-10-27')).toBe(false)
+    expect(deloadNext(state(), '2026-10-20')).toBe(false)
+  })
+  it('is not offered while paused', () => {
+    const s = running()
+    pauseProgramme(s, '2026-10-20')
+    expect(deloadNext(s, '2026-10-20')).toBe(false)
   })
 })

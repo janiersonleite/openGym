@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, lastBW, setsDoneActive } from '../lib/history.js'
 import { streakInfo } from '../lib/streak.js'
 import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
-import { fmtNum, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
+import { exCount, fmtNum, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, starterPlanSheet, bwDeltaColor, weighInsSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
@@ -30,6 +30,7 @@ import { WrappedHomeCard } from '../components/WrappedEntry.jsx'
 import RecoveryHint from '../components/RecoveryHint.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
 import { isOn } from '../lib/modules.js'
+import { todayDetails } from '../lib/today-details.js'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -116,6 +117,9 @@ export default function Home() {
   const on = id => isOn(S, id)
   const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
 
+  // How many exercises and sets, about how long, and the lift it opens with (lib/today-details.js).
+  const details = !S.active && !doneToday && todayRoutines.length ? todayDetails(S, todayRoutines) : null
+
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (todayRoutines.length) startFlow(effectiveRoutineIds(S, todayISO())); else dayOverrideSheet(todayISO()) }
   // A chip on the coach week's progress row starts that one routine, in any order. A session
@@ -177,6 +181,17 @@ export default function Home() {
           : routine ? <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={todayRoutines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>
           : <Icon name="plus" className="chev" />}
       </div>
+      {details && <div className="today-details" data-today-details style={{ margin: '2px 2px 6px' }}>
+        <div className="small muted">{exCount(details.exercises)} · {tn('{0} set', '{0} sets', details.sets)} · {t('about {0} min', details.minutes)}</div>
+        {details.lead && <div className="row between" style={{ marginTop: 8, gap: 10 }}>
+          <div style={{ minWidth: 0 }}>
+            <div className="lbl2">{details.lead.up ? t('Today, try to go up') : t('Today you start with')}</div>
+            <div className="ttl">{details.lead.name}</div>
+            {details.lead.lastW > 0 && <div className="small dim">{t('Last time: {0}', fmtNum(details.lead.lastW) + ' ' + S.unit + (details.lead.lastR ? ' × ' + details.lead.lastR : ''))}</div>}
+          </div>
+          <span className={'tag' + (details.lead.up ? ' acc' : '')} style={{ flexShrink: 0 }}>{fmtNum(details.lead.w)} {S.unit}</span>
+        </div>}
+      </div>}
       {/* The row above starts today's plan in one tap, and so does the Start button in the tab
           bar — which is the whole problem when you want something else. Both jump straight into
           the planned session whenever there is one, so the Start screen (a freestyle session,

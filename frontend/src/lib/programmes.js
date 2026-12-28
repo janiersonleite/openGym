@@ -406,3 +406,30 @@ export function importedProgramme(p, ridMap, exMap = {}, now = Date.now()) {
   }
   return normalizeProgramme(out)
 }
+
+/**
+ * A ready 4-week block over the schedule you train by now: effort climbing from RPE 7 to 9 over
+ * the first three weeks, the fourth a deload week (lighter, kept out of progression, see the
+ * header). The weights themselves stay the routines' own policy; the block only sets the rhythm.
+ * Not saved yet.
+ */
+export function fourWeekBlock(S, name, now = Date.now()) {
+  const p = newProgramme(S, name, 4, now)
+  p.weeks = [{ rpe: 7 }, { rpe: 8 }, { rpe: 9 }, { deload: true }].map(cleanWeek)
+  return p
+}
+
+/**
+ * The running programme gets a deload week right after the current one, the weeks that followed
+ * shifting by one: "I am more tired than the plan expected". True when it did; false with nothing
+ * running, once done or paused, when the next week already is a deload, or at the length limit.
+ */
+export function deloadNext(s, today = todayISO()) {
+  const st = programmeStatus(s, today)
+  if (!st || st.done || st.paused || st.week >= st.weeks) return false
+  const p = st.programme
+  if (p.weeks.length >= MAX_WEEKS || p.weeks[st.week]?.deload === true) return false
+  const weeks = [...p.weeks.slice(0, st.week), { deload: true }, ...p.weeks.slice(st.week)]
+  saveProgramme(s, { ...p, weeks })
+  return true
+}

@@ -63,7 +63,7 @@ export default function ShareCardSheet({ title, render, deps = [], name, shareTi
       <Segmented value={pref.format} onChange={format => set({ format })}
         options={[{ value: 'story', label: t('Story 9:16') }, { value: 'square', label: t('Square 1:1') }]} />
       <Segmented value={pref.style} onChange={style => set({ style })}
-        options={[{ value: 'dark', icon: 'moon', label: t('Dark') }, { value: 'light', icon: 'sun', label: t('Light') }]} />
+        options={[{ value: 'dark', icon: 'moon', label: t('Dark') }, { value: 'light', icon: 'sun', label: t('Light') }, { value: 'neon', icon: 'sparkles', label: t('Neon') }]} />
     </div>
     {children}
     <Button variant="primary" icon="share" disabled={!img?.blob || busy} onClick={share}>{t('Share')}</Button>

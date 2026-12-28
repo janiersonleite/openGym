@@ -7,7 +7,7 @@
 // 9:16 for Stories and Reels, 1:1 for a feed or a chat.
 export const FORMATS = { story: { width: 1080, height: 1920 }, square: { width: 1080, height: 1080 } }
 export const FORMAT_IDS = Object.keys(FORMATS)
-export const STYLE_IDS = ['dark', 'light']
+export const STYLE_IDS = ['dark', 'light', 'neon']
 export const SITE = 'opengym.ch'
 
 /**
@@ -45,6 +45,8 @@ export function mixColor(a, b, p) {
 export function cardPalette(style, acc = '#30d158') {
   const light = style === 'light'
   const a = parseColor(acc) ? acc : '#30d158'
+  // Neon: the app icon's navy and lime, whatever accent the app wears.
+  if (style === 'neon') return { bg: '#0b1020', surface: '#141b34', tile: '#1d2747', label: '#ffffff', label2: '#9aa6c7', acc: '#a6e22e', accText: '#a6e22e', sep: '#2a3558', light: false }
   return light
     ? { bg: '#f2f2f7', surface: '#ffffff', tile: '#f2f2f7', label: '#000000', label2: '#6c6c70', acc: a, accText: mixColor(a, '#000000', 0.62), sep: '#e5e5ea', light: true }
     : { bg: '#000000', surface: '#1c1c1e', tile: '#2c2c2e', label: '#ffffff', label2: '#98989f', acc: a, accText: a, sep: '#38383a', light: false }

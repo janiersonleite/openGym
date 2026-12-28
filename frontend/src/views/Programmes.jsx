@@ -17,7 +17,7 @@ import { REST } from '../lib/rotation.js'
 import { starterProgrammeOptions, buildStarterProgramme } from '../lib/starter.js'
 import { exView, viewTarget, exUnitOf } from '../lib/ex-unit.js'
 import {
-  programmesOf, programmeById, programmeStatus, newProgramme, saveProgramme, deleteProgramme, resizeWeeks,
+  programmesOf, programmeById, programmeStatus, newProgramme, saveProgramme, deleteProgramme, resizeWeeks, fourWeekBlock, deloadNext,
   stepWeek, cleanWeek, currentSchedule, startProgramme, pauseProgramme, resumeProgramme, endProgramme,
   repeatProgramme, programmeRoutineIds, pctWeight, rpeAs, cleanPct, programmeChip, MAX_WEEKS, REPEAT_BUMP,
 } from '../lib/programmes.js'
@@ -97,6 +97,8 @@ function RunningCard({ S, nav }) {
       {st.paused
         ? <Button size="sm" variant="tinted" icon="play" onClick={() => update(s => { resumeProgramme(s) })}>{t('Resume')}</Button>
         : <Button size="sm" variant="tinted" icon="pause" onClick={() => update(s => { pauseProgramme(s) })}>{t('Pause')}</Button>}
+      {!st.paused && st.week < st.weeks && p.weeks[st.week]?.deload !== true && p.weeks.length < MAX_WEEKS
+        && <Button size="sm" variant="tinted" onClick={() => { update(s => { deloadNext(s) }); useUI.getState().toast(t('A deload week was added after this one.')) }}>{t('Deload next week')}</Button>}
       <Button size="sm" onClick={() => nav('/plan/prog/' + p.id)}>{t('Edit')}</Button>
       <Button size="sm" variant="danger" onClick={() => confirmEnd(p.name)}>{t('End programme')}</Button>
     </div>}
@@ -112,6 +114,11 @@ export default function Programmes() {
 
   const create = () => {
     const p = newProgramme(S, t('My programme'), 4)
+    update(s => { saveProgramme(s, p) })
+    nav('/plan/prog/' + p.id)
+  }
+  const createBlock = () => {
+    const p = fourWeekBlock(S, t('4-week block'))
     update(s => { saveProgramme(s, p) })
     nav('/plan/prog/' + p.id)
   }
@@ -142,6 +149,8 @@ export default function Programmes() {
         </EmptyState>}
     </Section>
     {list.length > 0 && <Button variant="tinted" icon="plus" onClick={create}>{t('New programme')}</Button>}
+    <Button variant="tinted" icon="calendar" onClick={createBlock}>{t('4-week block with a deload week')}</Button>
+    <div className="small dim" style={{ margin: '4px 2px 10px' }}>{t('Effort climbs from RPE 7 to 9 over three weeks, then a lighter week. It uses the days you train now.')}</div>
     <Section title={t('Starter programmes')} footer={t('Each adds its own routines, so your plan stays as it is until you start it.')}>
       {starterProgrammeOptions().map(o => {
         const c = STARTER_COPY[o.id]()

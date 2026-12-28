@@ -45,6 +45,8 @@ import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { exView, exUnitOf, shownWeight } from '../lib/ex-unit.js'
 import { isOn } from '../lib/modules.js'
+import { askClaudeSheet } from '../components/AskClaudeSheet.jsx'
+import CardHead from '../components/CardHead.jsx'
 
 // Set 1 to 5 on the per-set chart — system colours, so each line keeps its hue in dark mode.
 const SET_COLORS = ['var(--blue)', 'var(--green)', 'var(--orange)', 'var(--purple)', 'var(--pink)']
@@ -893,6 +895,12 @@ export default function Stats() {
       {/* Everything ever lifted (Discord): imports included, warm-ups only when the profile
           counts them (#719). */}
       {lifetime > 0 && <div className="tile wide" data-lifetime-volume><SeasonDeco spot="stats-tile" /><div className="l">{t('Lifted in total')}</div><div className="v">{fmtVol(Math.round(lifetime), S.unit)}</div></div>}
+    </div>
+
+    {/* Take the history to a conversation with Claude, or bring a reply back as routines (lib/ask-claude.js). */}
+    <div className="card tap-host ask-claude-card">
+      <CardHead icon="sparkles" tint="var(--acc)" title={t('Ask Claude')} sub={t('Take your history to a conversation and ask for analysis or your next workout.')} open={{ onClick: () => askClaudeSheet() }}
+        action={<Icon name="chevronRight" className="chev" />} />
     </div>
 
     {workouts.length > 0 && motivationOn && <StreakCard info={streak} />}

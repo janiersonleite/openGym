@@ -76,6 +76,8 @@ import { presetCopy } from '../lib/modules-copy.js'
 import { reportSheet } from '../components/ReportSheet.jsx'
 import { csvExportSheet } from '../components/CsvExportSheet.jsx'
 import { exportAllSheet } from '../components/ExportAllSheet.jsx'
+import { askClaudeSheet } from '../components/AskClaudeSheet.jsx'
+import { dataHealthSheet } from '../components/DataHealthSheet.jsx'
 import GymReminderPage, { GymEditPage, GymFindPage } from './GymReminder.jsx'
 import { readGymConfig } from '../lib/gym-reminder.js'
 import { THEMES, inSeason, seasonChoice, activeSeason } from '../lib/seasonal.js'
@@ -1084,6 +1086,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         <Row icon="share" iconTint="var(--blue)" title={t('Export backup (JSON)')} subtitle={hasMedia ? t('Without photos and videos') : undefined} accessory="chevron" onClick={doExport} tour="data-export" />
         {hasMedia && <Row icon="share" iconTint="var(--blue)" title={t('Export with photos & videos (.zip)')} accessory="chevron" onClick={doExportZip} />}
         <Row icon="share" iconTint="var(--blue)" title={t('Export everything (.zip)')} subtitle={t('Backup plus spreadsheets of your history, plans and favourites')} accessory="chevron" onClick={exportAllSheet} tour="data-export-all" />
+        <Row icon="sparkles" iconTint="var(--acc)" title={t('Ask Claude')} subtitle={t('Take your history to a conversation and ask for analysis or your next workout.')} accessory="chevron" onClick={() => askClaudeSheet()} />
         <Row icon="note" iconTint="var(--green)" title={t('Performance report (PDF)')} subtitle={t('Charts, totals and every workout of the last days or weeks.')} accessory="chevron" onClick={reportSheet} />
         {/* One row per set for spreadsheets and other apps (#647); our own importer reads it back. */}
         <Row icon="share" iconTint="var(--green)" title={t('Export as spreadsheet (CSV)')} subtitle={t('Workouts, body weight and measurements')} accessory="chevron" onClick={csvExportSheet} tour="data-csv" />
@@ -1101,6 +1104,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       <Section>
         <Row icon="reset" iconTint="var(--green)" title={t('Safety copies')}
           accessory="chevron" onClick={() => safetyCopiesSheet()} />
+        <Row icon="shield" iconTint="var(--green)" title={t('Data health')} subtitle={t('Finds old backups, empty workouts and duplicate exercises')} accessory="chevron" onClick={dataHealthSheet} />
       </Section>
       <Section title={t('Bring data in')}>
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} tour="data-import" />

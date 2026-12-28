@@ -236,6 +236,11 @@ describe('cardPalette', () => {
     expect(parseColor(light.accText)[1]).toBeLessThan(parseColor('#30d158')[1])
     expect(cardPalette('dark', 'nonsense').acc).toBe('#30d158')
   })
+
+  it('neon is the icon\'s navy and lime whatever the app accent is', () => {
+    const neon = cardPalette('neon', '#ff2d55')
+    expect(neon).toMatchObject({ bg: '#0b1020', acc: '#a6e22e', accText: '#a6e22e', light: false })
+  })
 })
 
 describe('card colours', () => {
