@@ -3869,4 +3869,8 @@ export default {
   "Records (estimated 1RM)": "الأرقام القياسية (1RM المقدّر)",
   "Current routines": "الروتينات الحالية",
   "Your notes": "ملاحظاتك",
+  "Complete warm-up": "إنهاء الإحماء",
+  "Complete set {0}": "إنهاء المجموعة {0}",
+  "Start set {0}": "بدء المجموعة {0}",
+  "Done recently": "آخر ما أديته",
 }

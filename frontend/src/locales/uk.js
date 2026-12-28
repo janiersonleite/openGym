@@ -3811,4 +3811,8 @@ export default {
   "Records (estimated 1RM)": "Рекорди (розрахунковий 1ПМ)",
   "Current routines": "Поточні програми",
   "Your notes": "Ваші нотатки",
+  "Complete warm-up": "Завершити розминку",
+  "Complete set {0}": "Завершити підхід {0}",
+  "Start set {0}": "Почати підхід {0}",
+  "Done recently": "Нещодавно виконані",
 }

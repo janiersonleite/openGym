@@ -34,7 +34,7 @@ function render() {
   act(() => root.render(<Library />))
   return host
 }
-const names = host => [...host.querySelectorAll('.item .tt')].map(el => el.textContent).slice(1)   // drop "Create your own"
+const names = host => [...host.querySelectorAll('.item:not(.ex-new) .tt')].map(el => el.textContent)
 const cssSource = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
 
 beforeEach(() => {
@@ -52,8 +52,11 @@ describe('Library favourites', () => {
     const host = render()
     const shown = names(host)
     expect(shown.slice(0, 2)).toEqual(plain.filter(n => fav.includes(n)))
-    expect(shown.slice(2)).toEqual(plain.filter(n => !fav.includes(n)))
-    const rows = [...host.querySelectorAll('.item')].slice(1)
+    // The catalogue's own page of 40 starts after them.
+    expect(shown.slice(2, 40)).toEqual(plain.filter(n => !fav.includes(n)))
+    // The favourites have a section of their own above "Create your own exercise".
+    expect([...host.querySelectorAll('.lib-sec h4')].map(h => h.textContent)).toEqual(['Favourites', 'All exercises'])
+    const rows = [...host.querySelectorAll('.item:not(.ex-new)')]
     expect(rows[0].querySelector('.fav-star')).not.toBeNull()
     expect(rows[2].querySelector('.fav-star')).toBeNull()
   })

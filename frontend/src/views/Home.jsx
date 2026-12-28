@@ -160,6 +160,8 @@ export default function Home() {
           routine name behind a green Start tag and read as still outstanding (issue #4).
           An in-progress session still wins — that one is happening right now. Tapping the
           row keeps working, so a second session in one day is a tap away, just not urged. */}
+      {/* With something planned the row, what it holds and the button that starts it are one card. */}
+      <div className={details ? 'today-card' : undefined}>
       <div className="today-row" data-tour="today" {...tappable(onToday)}>
         <div className="row" style={{ gap: 9, minWidth: 0 }}>
           <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)',
@@ -178,10 +180,10 @@ export default function Home() {
         </div>
         {S.active ? <span className="tag" style={{ color: 'var(--orange)', background: 'color-mix(in srgb,var(--orange) 16%,transparent)' }}>{editingSaved ? t('Edit') : t('Resume')}</span>
           : doneToday ? <span className="tag" style={{ color: 'var(--green)', background: 'color-mix(in srgb,var(--green) 16%,transparent)' }}>{t('Done')}</span>
-          : routine ? <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={todayRoutines} body={S.body} /><span className="tag acc">{t('Start')}</span></span>
+          : routine ? <span className="row" style={{ gap: 8 }}><MiniBodyMap routines={todayRoutines} body={S.body} />{!details && <span className="tag acc">{t('Start')}</span>}</span>
           : <Icon name="plus" className="chev" />}
       </div>
-      {details && <div className="today-details" data-today-details style={{ margin: '2px 2px 6px' }}>
+      {details && <div className="today-details" data-today-details>
         <div className="small muted">{exCount(details.exercises)} · {tn('{0} set', '{0} sets', details.sets)} · {t('about {0} min', details.minutes)}</div>
         {details.lead && <div className="row between" style={{ marginTop: 8, gap: 10 }}>
           <div style={{ minWidth: 0 }}>
@@ -189,9 +191,11 @@ export default function Home() {
             <div className="ttl">{details.lead.name}</div>
             {details.lead.lastW > 0 && <div className="small dim">{t('Last time: {0}', fmtNum(details.lead.lastW) + ' ' + S.unit + (details.lead.lastR ? ' × ' + details.lead.lastR : ''))}</div>}
           </div>
-          <span className={'tag' + (details.lead.up ? ' acc' : '')} style={{ flexShrink: 0 }}>{fmtNum(details.lead.w)} {S.unit}</span>
+          <span className={'tag nocap' + (details.lead.up ? ' acc' : '')} style={{ flexShrink: 0 }}>{fmtNum(details.lead.w)} {S.unit}</span>
         </div>}
       </div>}
+      {details && <Button variant="primary" icon="play" className="today-start" onClick={onToday}>{t('Start workout')}</Button>}
+      </div>
       {/* The row above starts today's plan in one tap, and so does the Start button in the tab
           bar — which is the whole problem when you want something else. Both jump straight into
           the planned session whenever there is one, so the Start screen (a freestyle session,

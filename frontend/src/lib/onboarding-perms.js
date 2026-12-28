@@ -25,7 +25,7 @@ export function markStepSeen(id) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen, id])) } catch { /* shown again next first start, which is rare */ }
 }
 
-async function notificationState() {
+export async function notificationState() {
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
     const p = await LocalNotifications.checkPermissions()

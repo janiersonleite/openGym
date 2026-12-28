@@ -44,3 +44,14 @@ describe('sortYoursFirst', () => {
     expect(usageOf({ routines: [{ ex: [{ id: 'a' }] }], workouts: [{ entries: [{ id: 'a' }, { id: 'b' }] }] })).toEqual({ a: 2, b: 1 })
   })
 })
+
+describe('recentlyDone', () => {
+  it('lists the last exercises done, newest first, without the ones to skip', async () => {
+    const { recentlyDone } = await import('./favourites.js')
+    const w = (d, ...ids) => ({ id: d, d, entries: ids.map(id => ({ id, sets: [{ w: 10, r: 5, done: true }] })) })
+    const S = { workouts: [w('2026-12-01', 'a', 'b'), w('2026-12-10', 'c'), w('2026-12-20', 'b')] }
+    expect(recentlyDone(S, 5)).toEqual(['b', 'c', 'a'])
+    expect(recentlyDone(S, 1, ['b'])).toEqual(['c'])
+    expect(recentlyDone({}, 5)).toEqual([])
+  })
+})

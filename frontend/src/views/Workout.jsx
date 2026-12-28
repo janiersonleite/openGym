@@ -70,7 +70,7 @@ import FocusView from './FocusView.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView, gymsOf, activeGym, gymLabel, switchGym, reRoundOpenSets } from '../lib/gym-inventory.js'
-import { exView, viewEntry, inEntryUnit } from '../lib/ex-unit.js'
+import { exView, exUnitOf, viewEntry, inEntryUnit } from '../lib/ex-unit.js'
 import { setTrendOn, setTrendsFor, trendGlyph, trendLabel } from '../lib/set-trend.js'
 import { formulaOf } from '../lib/onerm.js'
 import { setNoteOf } from '../lib/set-notes.js'
@@ -738,7 +738,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const failMark = s => isFailureSet(s) ? <span className="failmark" aria-hidden="true">{t('F')}</span> : null
   const failSay = (s, label) => isFailureSet(s) ? label + ', ' + t('Taken to failure') : label
   const plainRow = (s, i) => (
-    <div ref={el => onSetRowRef?.(i, el)} data-tour="set" className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed ? ' timed' : '')}>
+    <div ref={el => onSetRowRef?.(i, el)} data-tour="set" className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (mode === 'reps' && !col3 ? ' bigck' : '')}>
       <button type="button" className="n" aria-label={trendSay(i, failSay(s, sideTagOf(s) ? t('Set {0} ({1})', setNumOf(s, i), sideTagOf(s)) : t('Set {0}', setNumOf(s, i))))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{setNumOf(s, i)}{failMark(s)}{trendMark(i)}</button>
       {/* Both words sit in the pill's one grid cell (::before/::after, hidden), so Left and
           Right are as wide as the longer of the two in every language and the inputs
@@ -838,13 +838,13 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
     {guidance && onProgressionSettings && <button type="button" className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}
       aria-label={t('Open exercise settings')} onClick={onProgressionSettings}>
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' || plan.prog?.deload ? 'arrowDown' : plan.kind === 'programme' ? 'calendar' : 'lightbulb'} />
-      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}{guidance.prog?.rpe != null && <> · {t('aim for {0}', (r => `${r.k} ${fmtNum(r.v)}`)(rpeAs(guidance.prog.rpe, effortOf(S))))}</>}</span>
+      <span><strong>{t(guidance.policyLabel)}</strong> · {t(guidance.why[0], ...guidance.why.slice(1).map(v => (typeof v === 'number' ? fmtPlate(v) : v)))}{guidance.prog?.rpe != null && <> · {t('aim for {0}', (r => `${r.k} ${fmtNum(r.v)}`)(rpeAs(guidance.prog.rpe, effortOf(S))))}</>}</span>
     </button>}
     </>}
     <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns; over L/R rows it also has to skip the side badge that sits in front of the weight cell */}
-      <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp" /><span className="w-sp">{col1.hd}</span>{col2 && <span className="r-sp">{col2.hd}</span>}{col3 && <span className={col3.eff ? 'eff-sp' : 'r-sp'}>{col3.hd}</span>}{(timed || (cardio && !editing && onStartCardio)) && <span className="ck-sp" />}<span className="ck-sp" /></div>
+      <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain') + (mode === 'reps' && !col3 && !perSide ? ' bigck' : '')}><span className="n-sp" /><span className="w-sp">{col1.hd}</span>{col2 && <span className="r-sp">{col2.hd}</span>}{col3 && <span className={col3.eff ? 'eff-sp' : 'r-sp'}>{col3.hd}</span>}{(timed || (cardio && !editing && onStartCardio)) && <span className="ck-sp" />}<span className="ck-sp" /></div>
       <span id={optsId} className="vh">{t('Options: copy, remove')}</span>
       {entry.sets.map((s, i) => {
         const warm = isWarmupRow(s)
@@ -2483,6 +2483,31 @@ function ActiveWorkout() {
     }
   }, [])
 
+  // The docked button of the cards layout: the next set with its numbers, the next exercise once
+  // this one is done, or nothing when the whole workout is (the finish button below takes over).
+  const dock = (() => {
+    if (listMode || focusMode || editing) return null
+    const next = nextOpenSet(A.entries, A.cur)
+    if (!next) return null
+    if (!next.current) return { kind: 'next', icon: 'chevronRight', label: t('Next exercise'), onClick: () => { focusUnit(next.idx); showCurrent() } }
+    const id = A.entries[next.idx].id
+    const V = exView(S, id)
+    const e = V.active?.entries?.[next.idx]
+    const row = e?.sets?.[next.i]
+    if (!row) return null
+    const no = setNumberAt(e.sets, next.i)
+    const mode = modeAt(next.idx)
+    if (mode === 'time' || mode === 'cardio') return {
+      kind: 'start', icon: 'play', label: t('Start set {0}', no) + ' · ' + setLabel(id, row, e.target, speedUnitOf(S)),
+      onClick: () => (mode === 'time' ? startTimed(next.idx, next.i) : startCardio(next.idx, next.i)),
+    }
+    const one = next.side ? row.sides[next.side] : row
+    const nums = (one.w > 0 ? `${fmtPlate(one.w)} ${exUnitOf(S, id)} × ` : '') + (one.r || 0)
+    const what = isWarmupRow(row) ? t('Complete warm-up') : t('Complete set {0}', no)
+    return { kind: 'tick', icon: 'check', label: [what, next.side && (next.side === 'L' ? t('Left') : t('Right')), nums].filter(Boolean).join(' · '),
+      onClick: () => checkedToggle(next.idx, next.i, next.side) }
+  })()
+
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
     {/* In list mode the whole session scrolls under the header, so the header (name, clock,
         set counter, discard/finish, progress) stays pinned — the one thing you want in view
@@ -2503,7 +2528,7 @@ function ActiveWorkout() {
         : <span className="whdr-gym"><Icon name="house" />{gymShown}</span>)}</div>
       {!chipRow && sessionMap}
       <button className="iconbtn" data-tour="workout-more" aria-label={t('Workout options')} title={t('Workout options')} onClick={openViewMenu}><Icon name="more" /></button>
-      <button className="btn primary pill whdr-finish" data-tour="finish" aria-label={editing ? t('Save changes') : undefined}
+      <button className={'btn pill whdr-finish' + (editing || done >= total ? ' primary' : '')} data-tour="finish" aria-label={editing ? t('Save changes') : undefined}
         onClick={() => (editing ? finishWorkout() : finishWorkoutSheet({ onDiscard: discardWorkout }))}>{editing ? t('Save') : t('Finish')}</button>
     </div>
     {/* The volume so far rides at the end of the progress bar (#774): one line that never wraps,
@@ -2683,6 +2708,12 @@ function ActiveWorkout() {
         {editing ? t('Save changes') : allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
       </button>
     })()}
+    {/* The one thing you do over and over, under the thumb: it ticks the same set Space does
+        (lib/workout-keys.js nextOpenSet) and says which. Cards only: Focus has its own big button,
+        and in the list the next set may be off screen. The rest bar takes its place while it runs. */}
+    {dock && <div className="set-dock">
+      <Button variant="primary" icon={dock.icon} data-set-dock={dock.kind} disabled={dock.kind === 'start' && working} onClick={dock.onClick}>{dock.label}</Button>
+    </div>}
     <div className="workout-end-spacer" />
   </WorkoutScrollAnchor>
 }

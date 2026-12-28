@@ -218,3 +218,10 @@ describe('English-name switches with every exercise-name pack', () => {
     _setLangState('en', {}, null, null)
   })
 })
+
+describe('the English name in parentheses, before anyone chooses', () => {
+  it('is off for Portuguese and on for the others', async () => {
+    const { enParensDefault } = await import('./i18n-core.js')
+    expect(['pt-BR', 'pt', 'de', 'es'].map(enParensDefault)).toEqual([false, false, true, true])
+  })
+})

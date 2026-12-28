@@ -41,6 +41,10 @@ describe('dataHealth', () => {
     expect(r.sync.ok).toBe(false)
     expect(r.storage.ok).toBe(true)
   })
+  it('the phone app not asked for notifications yet is a problem, a browser or no answer is not', () => {
+    const notify = n => byId(dataHealth(S(), { now: NOW, notifications: n })).notify.ok
+    expect([notify('prompt'), notify('default'), notify(null), notify('granted')]).toEqual([false, true, true, true])
+  })
   it('a clean profile passes all the checks', () => {
     const r = dataHealth({ workouts: [], customEx: [] }, { copies: [{ at: NOW }], now: NOW, notifications: 'granted' })
     expect(r.every(x => x.ok)).toBe(true)

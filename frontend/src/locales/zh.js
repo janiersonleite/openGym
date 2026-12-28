@@ -3814,4 +3814,8 @@ export default {
   "Records (estimated 1RM)": "记录（估算 1RM）",
   "Current routines": "当前的训练计划",
   "Your notes": "你的笔记",
+  "Complete warm-up": "完成热身",
+  "Complete set {0}": "完成第 {0} 组",
+  "Start set {0}": "开始第 {0} 组",
+  "Done recently": "最近做过",
 }

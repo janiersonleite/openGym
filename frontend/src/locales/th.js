@@ -3825,4 +3825,8 @@ export default {
   "Records (estimated 1RM)": "สถิติ (1RM โดยประมาณ)",
   "Current routines": "รูทีนปัจจุบัน",
   "Your notes": "โน้ตของคุณ",
+  "Complete warm-up": "จบวอร์มอัป",
+  "Complete set {0}": "จบเซ็ต {0}",
+  "Start set {0}": "เริ่มเซ็ต {0}",
+  "Done recently": "ทำล่าสุด",
 }

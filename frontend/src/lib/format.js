@@ -91,6 +91,12 @@ export function cleanNum(v, step) {
   }
   return Math.round(n * 100) / 100 + 0
 }
+// The number as text for an input field: the decimal comma where the language writes one ("42,5" in
+// Portuguese). Only the comma: the fields read "," and "." and nothing else (ui.jsx NumberField).
+export const fieldNum = n => {
+  const s = String(n)
+  return typeof n === 'number' && s.includes('.') && formatter(Intl.NumberFormat, dateLocale()).format(1.5).includes(',') ? s.replace('.', ',') : s
+}
 // Plate sizes keep their quarter: 1.25 and 21.25 are real numbers on a plate and a bar.
 export const fmtPlate = n => formatter(Intl.NumberFormat, dateLocale()).format(Math.round(n * 100) / 100)
 // Volume stays in the profile's unit throughout: the old shorthand turned anything over

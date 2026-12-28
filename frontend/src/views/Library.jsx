@@ -16,7 +16,7 @@ import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
 import { Button } from '../components/ui.jsx'
 import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
-import { isFav, sortFavouritesFirst, sortYoursFirst, usageOf } from '../lib/favourites.js'
+import { favIds, isFav, recentlyDone, sortFavouritesFirst, sortYoursFirst, usageOf } from '../lib/favourites.js'
 
 export default function Library() {
   const nav = useNavigate()
@@ -61,6 +61,19 @@ export default function Library() {
   // A live count at the end of the search field while a search or filter narrows the list
   // (idea and first version: GitLab !31) — how many are left, before scrolling to find out.
   const narrowed = !!(q.trim() || bp || eqOn || catOn)
+  // Nothing searched or filtered: your favourites, then what you did last, each under its own
+  // heading, then the whole catalogue. A search or a filter is one plain list.
+  const recentIds = useMemo(() => recentlyDone(S, 5, favIds(S)), [S.workouts, S.favEx]) // eslint-disable-line react-hooks/exhaustive-deps
+  const own = useMemo(() => {
+    if (narrowed) return null
+    const by = new Map(f.map(e => [e.id, e]))
+    const favs = f.filter(e => isFav(S, e.id))
+    const recent = recentIds.map(id => by.get(id)).filter(Boolean)
+    if (!favs.length && !recent.length) return null
+    const top = new Set([...favs, ...recent].map(e => e.id))
+    return { favs, recent, rest: f.filter(e => !top.has(e.id)) }
+  }, [narrowed, f, recentIds, S.favEx]) // eslint-disable-line react-hooks/exhaustive-deps
+  const main = own ? own.rest : f
   // Close but not exact (a typo too many, most of the words, a similar name), under the results
   // once they are all on screen, so a search almost never ends on "No match".
   // Worked out a beat behind the typing (useDeferredValue): the list itself never waits for it.
@@ -85,7 +98,6 @@ export default function Library() {
   return <>
     <div className="hdr lib-hdr"><div><h1>{t('Exercises')}</h1></div>
       <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
-      {S.workouts?.length > 0 && <Button size="sm" variant="tinted" icon="star" onClick={favouritesDoneSheet}>{t('Favourite exercises you did')}</Button>}
       <div className="sub lib-count">{ownCount
         ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)
         : t('{0} exercises with animations', EXDB.length)}</div>
@@ -119,16 +131,24 @@ export default function Library() {
         onClick={() => { setBp(bp === b ? '' : b); setShown(40) }}>{t(b)}{bp === b && <Icon name="xmark" />}</button>)}
     </div>
     <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
+      {own && <>
+        <div className="lib-sec"><h4 className="sec">{t('Favourites')}</h4>
+          {S.workouts?.length > 0 && <Button size="sm" variant="ghost" icon="star" aria-label={t('Favourite exercises you did')} onClick={favouritesDoneSheet}>{own.favs.length ? t('Edit') : t('Add')}</Button>}</div>
+        {own.favs.map(row)}
+        {own.recent.length > 0 && <div className="lib-sec"><h4 className="sec">{t('Done recently')}</h4></div>}
+        {own.recent.map(row)}
+        <div className="lib-sec"><h4 className="sec">{t('All exercises')}</h4></div>
+      </>}
       <div className="item ex-new" data-tour="lib-new" {...tappable(() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim()))}>
         <div className="thumb thumb-x"><Icon name="plusCircle" /></div>
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />
       </div>
-      {f.slice(0, shown).map(row)}
+      {main.slice(0, shown).map(row)}
       {f.length === 0 && !similar.length && <div className="empty"><div className="ico"><Icon name="magnifier" /></div>{t('No match')}</div>}
       {similar.length > 0 && <h4 className="sec similar-label">{f.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>}
       {similar.map(row)}
     </div>
-    {f.length > shown && <><div style={{ height: 10 }} /><Button ref={moreRef} onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
+    {main.length > shown && <><div style={{ height: 10 }} /><Button ref={moreRef} onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
   </>
 }
 

@@ -3817,4 +3817,8 @@ export default {
   "Records (estimated 1RM)": "Rekordok (becsült 1RM)",
   "Current routines": "Jelenlegi rutinok",
   "Your notes": "Jegyzeteid",
+  "Complete warm-up": "Bemelegítés kész",
+  "Complete set {0}": "{0}. sorozat kész",
+  "Start set {0}": "{0}. sorozat indítása",
+  "Done recently": "Legutóbb végzett",
 }

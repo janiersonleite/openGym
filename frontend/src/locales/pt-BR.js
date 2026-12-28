@@ -2611,6 +2611,10 @@ export const PT_BR_OVERRIDES = {
   "Records (estimated 1RM)": "Recordes (1RM estimado)",
   "Current routines": "Rotinas atuais",
   "Your notes": "Suas anotações",
+  "Complete warm-up": "Concluir aquecimento",
+  "Complete set {0}": "Concluir série {0}",
+  "Start set {0}": "Começar série {0}",
+  "Done recently": "Feitos por último",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

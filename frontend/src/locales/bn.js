@@ -3893,4 +3893,8 @@ export default {
   "Records (estimated 1RM)": "রেকর্ড (আনুমানিক 1RM)",
   "Current routines": "বর্তমান রুটিন",
   "Your notes": "আপনার নোট",
+  "Complete warm-up": "ওয়ার্ম-আপ শেষ করুন",
+  "Complete set {0}": "সেট {0} শেষ করুন",
+  "Start set {0}": "সেট {0} শুরু করুন",
+  "Done recently": "সম্প্রতি করা",
 }

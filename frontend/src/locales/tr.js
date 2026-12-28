@@ -3814,4 +3814,8 @@ export default {
   "Records (estimated 1RM)": "Rekorlar (tahmini 1RM)",
   "Current routines": "Mevcut rutinler",
   "Your notes": "Notların",
+  "Complete warm-up": "Isınmayı tamamla",
+  "Complete set {0}": "{0}. seti tamamla",
+  "Start set {0}": "{0}. seti başlat",
+  "Done recently": "Son yapılanlar",
 }

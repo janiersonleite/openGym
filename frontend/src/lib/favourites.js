@@ -73,6 +73,13 @@ export function doneStats(S) {
   return [...by.values()].sort((a, b) => b.count - a.count || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0) || (a.id < b.id ? -1 : 1))
 }
 
+/** The ids of the last `n` exercises you did, newest first, leaving out the ones in `skip`. */
+export const recentlyDone = (S, n = 5, skip = []) => {
+  const out = new Set(skip)
+  return doneStats(S).filter(x => x.last && !out.has(x.id)).sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : 0))
+    .slice(0, Math.max(0, n)).map(x => x.id)
+}
+
 /** The ids of the `n` most done exercises that are not favourites yet. */
 export const topDoneToFavourite = (S, n = 10) => {
   const have = new Set(favIds(S))

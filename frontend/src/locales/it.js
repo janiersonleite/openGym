@@ -3814,4 +3814,8 @@ export default {
   "Records (estimated 1RM)": "Record (1RM stimato)",
   "Current routines": "Routine attuali",
   "Your notes": "Le tue note",
+  "Complete warm-up": "Completa riscaldamento",
+  "Complete set {0}": "Completa serie {0}",
+  "Start set {0}": "Inizia serie {0}",
+  "Done recently": "Fatti di recente",
 }

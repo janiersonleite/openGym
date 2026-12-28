@@ -45,7 +45,8 @@ export const stateMB = S => {
 
 /**
  * `ctx`: `copies` (safety copies, each with `at`), `now`, `notifications` ('granted' | 'denied' |
- * 'default' | null when the device has none to ask), `signedIn`, `syncTrouble`.
+ * 'default' in a
+ * browser that was not asked, 'prompt' in the phone app before it was | null when there is none to ask), `signedIn`, `syncTrouble`.
  */
 export function dataHealth(S, { copies = [], now = Date.now(), notifications = null, signedIn = false, syncTrouble = false } = {}) {
   const newest = arr(copies).reduce((m, c) => Math.max(m, Number(c?.at) || 0), 0) || null
@@ -58,7 +59,7 @@ export function dataHealth(S, { copies = [], now = Date.now(), notifications = n
     { id: 'storage', ok: mb < STORAGE_WARN_MB, mb: Math.round(mb * 10) / 10 },
     { id: 'empty', ok: empty.length === 0, ids: empty, n: empty.length },
     { id: 'dups', ok: dups.length === 0, pairs: dups, n: dups.length },
-    { id: 'notify', ok: notifications !== 'denied', state: notifications },
+    { id: 'notify', ok: notifications !== 'denied' && notifications !== 'prompt', state: notifications },
   ]
 }
 

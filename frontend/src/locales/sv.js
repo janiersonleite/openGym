@@ -3861,4 +3861,8 @@ export default {
   "Records (estimated 1RM)": "Rekord (beräknad 1RM)",
   "Current routines": "Nuvarande rutiner",
   "Your notes": "Dina anteckningar",
+  "Complete warm-up": "Klar med uppvärmning",
+  "Complete set {0}": "Klar med set {0}",
+  "Start set {0}": "Starta set {0}",
+  "Done recently": "Gjorda nyligen",
 }

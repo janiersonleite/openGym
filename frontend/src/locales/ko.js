@@ -3814,4 +3814,8 @@ export default {
   "Records (estimated 1RM)": "기록 (추정 1RM)",
   "Current routines": "현재 루틴",
   "Your notes": "내 메모",
+  "Complete warm-up": "워밍업 완료",
+  "Complete set {0}": "{0}세트 완료",
+  "Start set {0}": "{0}세트 시작",
+  "Done recently": "최근에 한 운동",
 }

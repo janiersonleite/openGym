@@ -3814,4 +3814,8 @@ export default {
   "Records (estimated 1RM)": "रिकॉर्ड (अनुमानित 1RM)",
   "Current routines": "मौजूदा रूटीन",
   "Your notes": "आपके नोट्स",
+  "Complete warm-up": "वॉर्म-अप पूरा करें",
+  "Complete set {0}": "सेट {0} पूरा करें",
+  "Start set {0}": "सेट {0} शुरू करें",
+  "Done recently": "हाल में किए गए",
 }

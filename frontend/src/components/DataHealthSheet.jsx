@@ -9,11 +9,21 @@ import { dataHealth, removeWorkouts } from '../lib/data-health.js'
 import { listCopies, saveCopy } from '../lib/safety-store.js'
 import { makeCopy } from '../lib/safety-copies.js'
 import { mergeExercise } from '../lib/exercise-merge.js'
+import { MOBILE } from '../lib/mobile.js'
+import { notificationState } from '../lib/onboarding-perms.js'
 import { useConnectionTrouble } from './SyncBanner.jsx'
 import { Button } from './ui.jsx'
 import Icon from './Icon.jsx'
 
-const permission = () => { try { return typeof Notification !== 'undefined' ? Notification.permission : null } catch (e) { return null } }
+// The phone apps send their alarms through the OS, so there the OS is asked: the WebView's own
+// Notification object says nothing about it.
+const permission = async () => {
+  if (MOBILE) { const st = await notificationState(); return st === 'unsupported' ? null : st }
+  try { return typeof Notification !== 'undefined' ? Notification.permission : null } catch (e) { return null }
+}
+const askPermission = async () => {
+  try { const { LocalNotifications } = await import('@capacitor/local-notifications'); await LocalNotifications.requestPermissions() } catch (e) { /* the check below says how it stands */ }
+}
 
 export default function DataHealthSheet({ close }) {
   const S = useStore(s => s.S)
@@ -22,11 +32,15 @@ export default function DataHealthSheet({ close }) {
   const toast = useUI(s => s.toast)
   const trouble = useConnectionTrouble()
   const [copies, setCopies] = useState(null)
-  const refresh = useCallback(() => listCopies().then(setCopies).catch(() => setCopies([])), [])
+  const [perm, setPerm] = useState(null)
+  const refresh = useCallback(async () => {
+    setPerm(await permission().catch(() => null))
+    setCopies(await listCopies().catch(() => []))
+  }, [])
   useEffect(() => { refresh() }, [refresh])
   if (copies === null) return <><h3>{t('Data health')}</h3><div className="muted small">…</div></>
 
-  const checks = dataHealth(S, { copies, notifications: permission(), signedIn: !!user, syncTrouble: trouble })
+  const checks = dataHealth(S, { copies, notifications: perm, signedIn: !!user, syncTrouble: trouble })
   const good = checks.filter(c => c.ok).length
   const copyNow = async () => { await saveCopy(makeCopy(S, 'auto')); await refresh(); toast?.(t('Copy saved')) }
   const removeEmpty = async c => {
@@ -48,13 +62,14 @@ export default function DataHealthSheet({ close }) {
     if (c.id === 'storage') return [t('Storage'), t('{0} MB used', Math.max(0.1, c.mb))]
     if (c.id === 'empty') return [c.ok ? t('Workouts with sets') : tn('{0} workout with no completed set', '{0} workouts with no completed set', c.n), c.ok ? t('Every workout has at least one set') : '']
     if (c.id === 'dups') return [c.ok ? t('Your exercises') : tn('{0} exercise of yours repeats another', '{0} exercises of yours repeat another', c.n), c.ok ? t('No duplicates') : c.pairs.slice(0, 3).map(p => p.name).join(', ')]
-    return [t('Reminders and alarms'), c.ok ? t('Allowed') : t('Notifications are blocked. Allow them in your phone settings.')]
+    return [t('Reminders and alarms'), c.state === 'granted' ? t('Allowed') : c.state === 'denied' ? t('Notifications are blocked. Allow them in your phone settings.') : c.state ? t('Not asked yet') : t('Not available on this device')]
   }
   const action = c => {
     if (c.ok) return null
     if (c.id === 'copy') return <Button size="sm" variant="tinted" onClick={copyNow}>{t('Save a copy now')}</Button>
     if (c.id === 'empty') return <Button size="sm" variant="tinted" onClick={() => removeEmpty(c)}>{t('Remove')}</Button>
     if (c.id === 'dups') return <Button size="sm" variant="tinted" onClick={() => mergeAll(c)}>{t('Merge')}</Button>
+    if (c.id === 'notify' && c.state === 'prompt') return <Button size="sm" variant="tinted" onClick={async () => { await askPermission(); await refresh() }}>{t('Allow')}</Button>
     return null
   }
 
