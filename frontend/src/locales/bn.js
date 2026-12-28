@@ -3811,4 +3811,12 @@ export default {
   "Favourite this exercise": "এই ব্যায়াম প্রিয় করুন",
   "Comes first in the exercise lists": "তালিকায় আগে দেখায়",
   "Cardio done: {0}": "কার্ডিও শেষ: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "{0}টি প্ল্যান পড়া হয়েছে। নাম দিন, যা চান না তা সরান, তারপর সেভ করুন।",
+  "Plan {0}": "প্ল্যান {0}",
+  "Save {0} plan": "{0}টি প্ল্যান সেভ করুন",
+  "Save {0} plans": "{0}টি প্ল্যান সেভ করুন",
+  "{0} plan saved": "{0}টি প্ল্যান সেভ হয়েছে",
+  "{0} plans saved": "{0}টি প্ল্যান সেভ হয়েছে",
+  "Choose a text file": "টেক্সট ফাইল বেছে নিন",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "একসাথে অনেকগুলো যোগ করতে প্রতিটি প্ল্যানের আগে একটি শিরোনামের লাইন (যেমন “প্ল্যান A”) বা মাঝে --- লাইন দিন।",
 }

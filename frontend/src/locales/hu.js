@@ -3735,4 +3735,12 @@ export default {
   "Favourite this exercise": "Gyakorlat kedvencnek jelölése",
   "Comes first in the exercise lists": "A listák elején jelenik meg",
   "Cardio done: {0}": "Kardió kész: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "{0} terv beolvasva. Nevezd el őket, töröld, ami nem kell, majd mentsd.",
+  "Plan {0}": "{0}. terv",
+  "Save {0} plan": "{0} terv mentése",
+  "Save {0} plans": "{0} terv mentése",
+  "{0} plan saved": "{0} terv mentve",
+  "{0} plans saved": "{0} terv mentve",
+  "Choose a text file": "Szövegfájl kiválasztása",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "Több felvételéhez tegyél egy címsort minden terv elé (pl. „A terv”), vagy egy --- sort közéjük.",
 }

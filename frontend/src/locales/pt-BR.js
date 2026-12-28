@@ -2529,6 +2529,14 @@ export const PT_BR_OVERRIDES = {
   "Favourite this exercise": "Favoritar este exercício",
   "Comes first in the exercise lists": "Aparece primeiro nas listas",
   "Cardio done: {0}": "Cardio concluído: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "Li {0} planos. Dê um nome, remova o que não quiser e salve.",
+  "Plan {0}": "Plano {0}",
+  "Save {0} plan": "Salvar {0} plano",
+  "Save {0} plans": "Salvar {0} planos",
+  "{0} plan saved": "{0} plano salvo",
+  "{0} plans saved": "{0} planos salvos",
+  "Choose a text file": "Escolher um arquivo de texto",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "Para subir vários de uma vez, ponha uma linha de título antes de cada plano (como “Plano A”) ou uma linha de --- entre eles.",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

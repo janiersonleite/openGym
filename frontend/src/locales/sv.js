@@ -3779,4 +3779,12 @@ export default {
   "Favourite this exercise": "Favoritmarkera den här övningen",
   "Comes first in the exercise lists": "Visas först i listorna",
   "Cardio done: {0}": "Konditionen klar: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "Läste {0} program. Namnge dem, ta bort det du inte vill ha och spara.",
+  "Plan {0}": "Program {0}",
+  "Save {0} plan": "Spara {0} program",
+  "Save {0} plans": "Spara {0} program",
+  "{0} plan saved": "{0} program sparat",
+  "{0} plans saved": "{0} program sparade",
+  "Choose a text file": "Välj en textfil",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "För att lägga till flera på en gång: skriv en rubrikrad före varje program (som ”Program A”) eller en rad med --- emellan.",
 }

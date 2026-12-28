@@ -157,3 +157,69 @@ export function parsePlanText(text, { speedUnit = 'kmh' } = {}) {
   flush()
   return { segments: segments.slice(0, PLAN_MAX_SEGMENTS), skipped, tooMany: segments.length > PLAN_MAX_SEGMENTS }
 }
+
+// ── Several plans at once ───────────────────────────────────────────────────────────────────────
+// A pasted note can hold many plans. They are told apart by a title line before each one ("Plano A",
+// "Treino 2:", "# Intervalado", "**Esteira leve**"), or by a line of dashes between them. A line that
+// is none of those and says nothing we can read is left out, as in parsePlanText, so a stray
+// "Aquecimento" in the middle of one plan does not cut it in two: only a title that looks like one does.
+const SEPARATOR = /^\s*(?:[-=*_~]\s*){3,}$/
+const TITLE_WORDS = /^\s*(?:[#*_>\s]*)(?:plano|plan|plano de|treino|treinamento|workout|training|cardio|esteira|treadmill|corrida|caminhada|dia|day|sess[aã]o|session|semana|week|rotina|routine|programa|program)\b/iu
+const HEADING = /^\s*(?:#{1,6}\s+|\*\*[^*]|__[^_])/
+const TITLE_MAX_LEN = 70
+
+const contentLine = (raw, speedUnit) => {
+  const line = raw.replace(/[➡️▶►•*_#>]|​/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!line) return false
+  if (COMPACT.test(line) || INCLINE.test(line) || SPEED.test(line)) return true
+  return MINWORD.test(line) && RANGE.test(line)
+}
+
+const cleanTitle = raw => String(raw).replace(/[➡️▶►•*_#>~=]|​/g, ' ').replace(/[:：\-–—\s]+$/u, '').replace(/^[\s:\-–—]+/u, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX)
+
+/**
+ * Splits `text` into its plans: [{ name, segments, skipped, tooMany }], in the order written. `name` is
+ * the title line above it, or '' when it has none. Plans with nothing readable in them are left out
+ * and counted in `empty`. A text with no titles is one plan, exactly what parsePlanText reads.
+ */
+export function parsePlansText(text, opts = {}) {
+  const chunks = []
+  let cur = { name: '', lines: [], content: false }
+  const close = () => { if (cur.content) chunks.push(cur); else if (cur.lines.length || cur.name) chunks.push(cur); }
+  for (const raw of String(text ?? '').split(/\r?\n/)) {
+    const trimmed = raw.trim()
+    if (!trimmed) { cur.lines.push(raw); continue }
+    if (SEPARATOR.test(trimmed)) { if (cur.content) { close(); cur = { name: '', lines: [], content: false } } continue }
+    if (contentLine(trimmed, opts.speedUnit)) { cur.lines.push(raw); cur.content = true; continue }
+    const title = trimmed.length <= TITLE_MAX_LEN && (HEADING.test(trimmed) || TITLE_WORDS.test(trimmed) || /[:：]\s*$/.test(trimmed))
+    if (title) {
+      if (cur.content) { close(); cur = { name: cleanTitle(trimmed), lines: [], content: false } } else cur.name = cleanTitle(trimmed) || cur.name
+      continue
+    }
+    cur.lines.push(raw)
+  }
+  close()
+  const plans = []
+  let empty = 0
+  for (const c of chunks) {
+    const r = parsePlanText(c.lines.join('\n'), opts)
+    if (!r.segments.length) { if (c.content) empty++; continue }
+    plans.push({ name: c.name, ...r })
+  }
+  return { plans, empty }
+}
+
+/** Saves several plans into the draft state in one go, newest first as listed. Returns those saved. */
+export function savePlans(s, list, now = Date.now()) {
+  const saved = []
+  const all = isMap(s.cardioPlans) ? { ...s.cardioPlans } : {}
+  list.forEach((p, i) => {
+    const clean = normalizePlan({ id: p.id || uid(), name: p.name, at: now - i, segments: p.segments })
+    if (clean) { all[clean.id] = clean; saved.push(clean) }
+  })
+  // The oldest go when the cap is reached, never the ones just saved.
+  const fresh = new Set(saved.map(x => x.id))
+  const old = Object.values(all).filter(x => !fresh.has(x?.id)).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, Math.max(0, PLANS_MAX - saved.length))
+  s.cardioPlans = Object.fromEntries([...old, ...saved.slice(0, PLANS_MAX)].map(x => [x.id, x]))
+  return saved
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  PLANS_MAX, PLAN_MAX_SEGMENTS, newPlan, normalizePlan, normalizeSegment, parsePlanText, planById, planMinutes,
+  PLANS_MAX, PLAN_MAX_SEGMENTS, newPlan, normalizePlan, normalizeSegment, parsePlanText, parsePlansText, savePlans, planById, planMinutes,
   planToSets, plansOf, removePlan, savePlan, setsToSegments,
 } from './cardio-plans.js'
 
@@ -140,5 +140,65 @@ describe('parsePlanText', () => {
     const r = parsePlanText(long)
     expect(r.segments).toHaveLength(PLAN_MAX_SEGMENTS)
     expect(r.tooMany).toBe(true)
+  })
+})
+
+describe('parsePlansText', () => {
+  const TWO = `Plano A - Esteira leve:
+3 min @ 5 km/h · 2%
+2 min @ 6 km/h
+
+Plano B
+Minutos: 0-5
+Inclinação: 4
+Velocidade: 5,5 km/h
+Minutos: 5-10
+Inclinação: 6
+Velocidade: 6 km/h`
+  it('splits on title lines and names each plan', () => {
+    const { plans } = parsePlansText(TWO)
+    expect(plans.map(p => p.name)).toEqual(['Plano A - Esteira leve', 'Plano B'])
+    expect(plans[0].segments).toEqual([{ min: 3, speed: 5, incline: 2 }, { min: 2, speed: 6 }])
+    expect(plans[1].segments).toEqual([{ min: 5, speed: 5.5, incline: 4 }, { min: 5, speed: 6, incline: 6 }])
+  })
+  it('also splits on lines of dashes, leaving the names empty', () => {
+    const { plans } = parsePlansText('3 min @ 5 km/h\n---\n4 min @ 6 km/h\n----\n1 min @ 7 km/h')
+    expect(plans.map(p => [p.name, p.segments.length])).toEqual([['', 1], ['', 1], ['', 1]])
+  })
+  it('a text without titles is one plan, as parsePlanText reads it', () => {
+    const t = '3 min @ 5 km/h\nAquecimento\n2 min @ 6 km/h'
+    const { plans } = parsePlansText(t)
+    expect(plans).toHaveLength(1)
+    expect(plans[0].segments).toEqual(parsePlanText(t).segments)
+  })
+  it('markdown headings and bold titles count, a title with no plan under it does not', () => {
+    const { plans } = parsePlansText('# Intervalado\n1 min @ 8 km/h\n**Leve**\n10 min @ 4 km/h\n## Vazio')
+    expect(plans.map(p => p.name)).toEqual(['Intervalado', 'Leve'])
+  })
+  it('counts a plan whose lines cannot be read', () => {
+    const { plans, empty } = parsePlansText('Plano 1\n0 min @ 5 km/h\nPlano 2\n2 min @ 5 km/h')
+    expect(plans.map(p => p.name)).toEqual(['Plano 2'])
+    expect(empty).toBe(1)
+  })
+  it('empty text: nothing', () => { expect(parsePlansText('')).toEqual({ plans: [], empty: 0 }) })
+})
+
+describe('savePlans', () => {
+  it('saves them all, in the order given, newest first', () => {
+    const s = {}
+    const saved = savePlans(s, [{ name: 'A', segments: [{ min: 5, speed: 5 }] }, { name: 'B', segments: [{ min: 5, speed: 5 }] }, { name: '', segments: [{ min: 5, speed: 5 }] }], 1000)
+    expect(saved.map(p => p.name)).toEqual(['A', 'B'])
+    expect(plansOf(s).map(p => p.name)).toEqual(['A', 'B'])
+  })
+  it('keeps the cap, dropping the oldest of the old ones', () => {
+    const s = { cardioPlans: {} }
+    for (let i = 0; i < PLANS_MAX; i++) s.cardioPlans['o' + i] = { id: 'o' + i, name: 'old' + i, at: i + 1, segments: [{ min: 5, speed: 5 }] }
+    savePlans(s, [{ name: 'N1', segments: [{ min: 5, speed: 5 }] }, { name: 'N2', segments: [{ min: 5, speed: 5 }] }], 5000)
+    const names = plansOf(s).map(p => p.name)
+    expect(names).toHaveLength(PLANS_MAX)
+    expect(names.slice(0, 2)).toEqual(['N1', 'N2'])
+    expect(names).not.toContain('old0')
+    expect(names).not.toContain('old1')
+    expect(names).toContain('old2')
   })
 })

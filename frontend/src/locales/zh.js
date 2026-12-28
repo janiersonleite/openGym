@@ -3732,4 +3732,12 @@ export default {
   "Favourite this exercise": "收藏这个动作",
   "Comes first in the exercise lists": "排在列表最前面",
   "Cardio done: {0}": "有氧完成：{0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "已读取 {0} 个计划。请命名、移除不要的，然后保存。",
+  "Plan {0}": "计划 {0}",
+  "Save {0} plan": "保存 {0} 个计划",
+  "Save {0} plans": "保存 {0} 个计划",
+  "{0} plan saved": "已保存 {0} 个计划",
+  "{0} plans saved": "已保存 {0} 个计划",
+  "Choose a text file": "选择文本文件",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "要一次添加多个，请在每个计划前放一行标题（例如“计划 A”），或在计划之间放一行 ---。",
 }

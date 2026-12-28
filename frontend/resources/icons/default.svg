@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <!-- openGym default app icon: a square split lime and navy, with a dumbbell whose colours swap at the
+       split. Drawn by hand like the seasonal ones (scripts/app-icons.mjs renders it for the settings
+       row; the launcher files are the ones in android/.../mipmap-*, made from the same shapes). Only
+       rect: what the script knows how to draw. The dumbbell stays within 198 of the centre. -->
+  <rect width="256" height="512" fill="#a6e22e"/>
+  <rect x="256" width="256" height="512" fill="#0f172a"/>
+  <rect x="57.6" y="204.8" width="32.0" height="102.4" fill="#0f172a"/>
+  <rect x="96.0" y="179.2" width="44.8" height="153.6" fill="#0f172a"/>
+  <rect x="140.8" y="243.2" width="115.2" height="25.6" fill="#0f172a"/>
+  <rect x="256.0" y="243.2" width="115.2" height="25.6" fill="#a6e22e"/>
+  <rect x="371.2" y="179.2" width="44.8" height="153.6" fill="#a6e22e"/>
+  <rect x="422.4" y="204.8" width="32.0" height="102.4" fill="#a6e22e"/>
+</svg>

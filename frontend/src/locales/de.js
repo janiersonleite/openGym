@@ -3752,4 +3752,12 @@ export default {
   "Favourite this exercise": "Diese Übung favorisieren",
   "Comes first in the exercise lists": "Steht in den Listen ganz oben",
   "Cardio done: {0}": "Cardio fertig: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "{0} Pläne gelesen. Benenne sie, entferne, was du nicht willst, und speichere.",
+  "Plan {0}": "Plan {0}",
+  "Save {0} plan": "{0} Plan speichern",
+  "Save {0} plans": "{0} Pläne speichern",
+  "{0} plan saved": "{0} Plan gespeichert",
+  "{0} plans saved": "{0} Pläne gespeichert",
+  "Choose a text file": "Textdatei auswählen",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "Für mehrere auf einmal: eine Titelzeile vor jeden Plan (z. B. „Plan A“) oder eine Zeile mit --- dazwischen.",
 }

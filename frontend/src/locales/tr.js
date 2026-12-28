@@ -3732,4 +3732,12 @@ export default {
   "Favourite this exercise": "Bu egzersizi favorilere ekle",
   "Comes first in the exercise lists": "Listelerde ilk sırada çıkar",
   "Cardio done: {0}": "Kardiyo bitti: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "{0} plan okundu. Adlandır, istemediklerini kaldır, sonra kaydet.",
+  "Plan {0}": "Plan {0}",
+  "Save {0} plan": "{0} planı kaydet",
+  "Save {0} plans": "{0} planı kaydet",
+  "{0} plan saved": "{0} plan kaydedildi",
+  "{0} plans saved": "{0} plan kaydedildi",
+  "Choose a text file": "Metin dosyası seç",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "Birden fazlasını eklemek için her planın önüne bir başlık satırı (ör. “Plan A”) veya aralarına --- satırı koy.",
 }

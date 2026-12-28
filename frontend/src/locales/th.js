@@ -3743,4 +3743,12 @@ export default {
   "Favourite this exercise": "เพิ่มท่านี้เป็นรายการโปรด",
   "Comes first in the exercise lists": "ขึ้นก่อนในรายการ",
   "Cardio done: {0}": "คาร์ดิโอเสร็จแล้ว: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "อ่านได้ {0} แผน ตั้งชื่อ ลบที่ไม่ต้องการ แล้วบันทึก",
+  "Plan {0}": "แผน {0}",
+  "Save {0} plan": "บันทึก {0} แผน",
+  "Save {0} plans": "บันทึก {0} แผน",
+  "{0} plan saved": "บันทึก {0} แผนแล้ว",
+  "{0} plans saved": "บันทึก {0} แผนแล้ว",
+  "Choose a text file": "เลือกไฟล์ข้อความ",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "หากต้องการเพิ่มหลายแผนพร้อมกัน ให้ใส่บรรทัดชื่อก่อนแต่ละแผน (เช่น “แผน A”) หรือบรรทัด --- คั่นระหว่างกัน",
 }

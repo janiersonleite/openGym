@@ -3732,4 +3732,12 @@ export default {
   "Favourite this exercise": "यह एक्सरसाइज़ पसंदीदा बनाएँ",
   "Comes first in the exercise lists": "सूचियों में सबसे पहले दिखती है",
   "Cardio done: {0}": "कार्डियो पूरा: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "{0} प्लान पढ़े गए। नाम दें, जो नहीं चाहिए हटाएँ, फिर सेव करें।",
+  "Plan {0}": "प्लान {0}",
+  "Save {0} plan": "{0} प्लान सेव करें",
+  "Save {0} plans": "{0} प्लान सेव करें",
+  "{0} plan saved": "{0} प्लान सेव हुआ",
+  "{0} plans saved": "{0} प्लान सेव हुए",
+  "Choose a text file": "टेक्स्ट फ़ाइल चुनें",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "एक साथ कई जोड़ने के लिए हर प्लान से पहले शीर्षक की एक पंक्ति (जैसे “प्लान A”) या बीच में --- की पंक्ति रखें।",
 }

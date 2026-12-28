@@ -3732,4 +3732,12 @@ export default {
   "Favourite this exercise": "이 운동을 즐겨찾기에 추가",
   "Comes first in the exercise lists": "목록 맨 위에 나옵니다",
   "Cardio done: {0}": "유산소 완료: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "플랜 {0}개를 읽었습니다. 이름을 정하고, 필요 없는 것은 지운 뒤 저장하세요.",
+  "Plan {0}": "플랜 {0}",
+  "Save {0} plan": "플랜 {0}개 저장",
+  "Save {0} plans": "플랜 {0}개 저장",
+  "{0} plan saved": "플랜 {0}개 저장됨",
+  "{0} plans saved": "플랜 {0}개 저장됨",
+  "Choose a text file": "텍스트 파일 선택",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "한 번에 여러 개를 추가하려면 각 플랜 앞에 제목 줄(예: “플랜 A”)을 넣거나 사이에 --- 줄을 넣으세요.",
 }

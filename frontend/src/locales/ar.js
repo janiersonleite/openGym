@@ -3787,4 +3787,12 @@ export default {
   "Favourite this exercise": "أضف هذا التمرين إلى المفضلة",
   "Comes first in the exercise lists": "يظهر أولًا في القوائم",
   "Cardio done: {0}": "انتهى الكارديو: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "تمت قراءة {0} خطط. سمِّها، واحذف ما لا تريد، ثم احفظ.",
+  "Plan {0}": "الخطة {0}",
+  "Save {0} plan": "حفظ {0} خطة",
+  "Save {0} plans": "حفظ {0} خطط",
+  "{0} plan saved": "تم حفظ {0} خطة",
+  "{0} plans saved": "تم حفظ {0} خطط",
+  "Choose a text file": "اختيار ملف نصي",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "لإضافة عدة خطط دفعة واحدة، ضع سطر عنوان قبل كل خطة (مثل «الخطة A») أو سطر --- بينها.",
 }

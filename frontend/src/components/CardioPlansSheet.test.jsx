@@ -130,6 +130,40 @@ describe('pasting a plan', () => {
   })
 })
 
+describe('pasting several plans at once', () => {
+  const MANY = 'Plano A:\n3 min @ 5 km/h · 2%\n2 min @ 6 km/h\n\nPlano B:\n10 min @ 4 km/h\n\n---\n4 min @ 7 km/h'
+  const names = () => [...host.querySelectorAll('[data-many-plans] input')].map(i => i.value)
+  const readMany = () => {
+    mount()
+    act(() => button('Paste a plan').click())
+    type(host.querySelector('textarea'), MANY)
+    act(() => button('Read plan').click())
+  }
+  it('lists the plans read, named by their titles, and saves them all together', () => {
+    readMany()
+    expect(host.textContent).toContain('Read 3 plans.')
+    expect(names()).toEqual(['Plano A', 'Plano B', 'Plan 3'])
+    act(() => button('Save 3 plans').click())
+    expect(plansOf(useStore.getState().S).map(p => p.name)).toEqual(['Plano A', 'Plano B', 'Plan 3'])
+    expect(host.textContent).toContain('Cardio plans')
+  })
+  it('lets you rename one and remove another before saving', () => {
+    readMany()
+    type(host.querySelectorAll('[data-many-plans] input')[0], 'Leve')
+    act(() => host.querySelectorAll('[data-many-plans] button')[1].click())
+    expect(names()).toEqual(['Leve', 'Plan 3'])
+    act(() => button('Save 2 plans').click())
+    expect(plansOf(useStore.getState().S).map(p => p.name)).toEqual(['Leve', 'Plan 3'])
+  })
+  it('one plan in the text still goes to the editor, with its title as the name', () => {
+    mount()
+    act(() => button('Paste a plan').click())
+    type(host.querySelector('textarea'), 'Plano A:\n3 min @ 5 km/h')
+    act(() => button('Read plan').click())
+    expect(host.querySelector('input[type="text"]').value).toBe('Plano A')
+  })
+})
+
 describe('editing and deleting', () => {
   it('opens a saved plan with its segments, and deleting asks first', () => {
     const seeded = clone(DEF)

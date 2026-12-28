@@ -3725,4 +3725,12 @@ export default {
   "Favourite this exercise": "收藏這個動作",
   "Comes first in the exercise lists": "排在清單最前面",
   "Cardio done: {0}": "有氧完成：{0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "已讀取 {0} 個計畫。請命名、移除不要的，然後儲存。",
+  "Plan {0}": "計畫 {0}",
+  "Save {0} plan": "儲存 {0} 個計畫",
+  "Save {0} plans": "儲存 {0} 個計畫",
+  "{0} plan saved": "已儲存 {0} 個計畫",
+  "{0} plans saved": "已儲存 {0} 個計畫",
+  "Choose a text file": "選擇文字檔",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "要一次新增多個，請在每個計畫前放一行標題（例如「計畫 A」），或在計畫之間放一行 ---。",
 }

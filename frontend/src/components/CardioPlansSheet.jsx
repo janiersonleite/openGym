@@ -1,14 +1,14 @@
 // Cardio plans on one exercise (lib/cardio-plans.js): pick a saved plan and its segments become the
 // exercise's sets, save the sets you have as a plan, write a new one, or paste one from a note.
-// Three views in one sheet: the list, the editor, and the paste box.
+// Views in one sheet: the list, the editor, the paste box, and the review of several plans read at once.
 import { useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { t } from '../lib/i18n.js'
+import { t, tn } from '../lib/i18n.js'
 import { fmtNum, uid } from '../lib/format.js'
 import { fromSpeed, speedUnitOf, toSpeed } from '../lib/speed.js'
 import { INCLINE_MAX, INCLINE_STEP, clampIncline } from '../lib/incline.js'
-import { NAME_MAX, PLAN_MAX_SEGMENTS, SEGMENT_MIN_MAX, SPEED_MAX, newPlan, parsePlanText, planMinutes, plansOf, removePlan, savePlan, setsToSegments } from '../lib/cardio-plans.js'
+import { NAME_MAX, PLAN_MAX_SEGMENTS, SEGMENT_MIN_MAX, SPEED_MAX, newPlan, parsePlansText, planMinutes, plansOf, removePlan, savePlan, savePlans, setsToSegments } from '../lib/cardio-plans.js'
 import { useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import { Button, Stepper } from './ui.jsx'
 import Icon from './Icon.jsx'
@@ -30,6 +30,8 @@ export default function CardioPlansSheet({ close, sets, withIncline, onApply }) 
   const [draft, setDraft] = useState(null)      // { id?, at?, name, segments }
   const [pasted, setPasted] = useState('')
   const [note, setNote] = useState('')
+  const [many, setMany] = useState([])         // [{ key, name, segments }] read from a text with several plans
+  const fileRef = useRef(null)
   const nameRef = useRef(null)
   const pasteRef = useRef(null)
   const onNameFocus = useSheetKeyboard(nameRef)
@@ -41,21 +43,69 @@ export default function CardioPlansSheet({ close, sets, withIncline, onApply }) 
   const backToList = () => { setView('list'); setDraft(null); setNote('') }
 
   const readPasted = () => {
-    const r = parsePlanText(pasted, { speedUnit })
-    if (!r.segments.length) { setNote(t('Nothing could be read from that text.')); return }
-    setNote(t('Read {0} segments. Check them, then save.', r.segments.length) + (r.skipped ? ' ' + t('{0} could not be read.', r.skipped) : ''))
-    edit(r.segments)
+    const { plans: read, empty } = parsePlansText(pasted, { speedUnit })
+    if (!read.length) { setNote(t('Nothing could be read from that text.')); return }
+    const skipped = read.reduce((n, p) => n + p.skipped, 0)
+    if (read.length === 1) {
+      setNote(t('Read {0} segments. Check them, then save.', read[0].segments.length) + (skipped ? ' ' + t('{0} could not be read.', skipped) : ''))
+      edit(read[0].segments, { name: read[0].name })
+      return
+    }
+    setMany(read.map((p, i) => ({ key: i, name: p.name || t('Plan {0}', i + 1), segments: p.segments })))
+    setNote(t('Read {0} plans. Name them, remove what you do not want, then save.', read.length) + (skipped ? ' ' + t('{0} could not be read.', skipped) : ''))
+    setView('many')
+  }
+  const readFile = async e => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    try { setPasted((await f.text()).slice(0, 200000)); setNote('') } catch { setNote(t('Nothing could be read from that text.')) }
+  }
+  const saveMany = () => {
+    const list = many.map(p => ({ ...p, name: p.name.replace(/\s+/g, ' ').trim() })).filter(p => p.name && p.segments.length)
+    if (!list.length) return
+    let saved = []
+    update(s => { saved = savePlans(s, list) })
+    useUI.getState().toast?.(tn('{0} plan saved', '{0} plans saved', saved.length))
+    setMany([]); backToList()
+  }
+
+  if (view === 'many') {
+    const ready = many.filter(p => p.name.trim()).length
+    return <>
+      <h3>{t('Paste a plan')}</h3>
+      {note && <div className="small dim" role="status" style={{ marginBottom: 10 }}>{note}</div>}
+      <div className="list" style={{ marginBottom: 12 }} data-many-plans>
+        {many.map(p => (
+          <div key={p.key} className="item">
+            <div className="grow">
+              <input className="input" type="text" maxLength={NAME_MAX} value={p.name} aria-label={t('Plan name')} placeholder={t('Plan name')}
+                onChange={e => setMany(m => m.map(x => (x.key === p.key ? { ...x, name: e.target.value } : x)))} />
+              <div className="small dim" style={{ marginTop: 4 }}>{t('Segments: {0} · {1} min', p.segments.length, fmtNum(planMinutes(p)))}</div>
+            </div>
+            <Button size="sm" icon="trash" aria-label={t('Delete plan')} onClick={() => setMany(m => m.filter(x => x.key !== p.key))} />
+          </div>
+        ))}
+      </div>
+      <Button variant="primary" disabled={!ready} onClick={saveMany}>{tn('Save {0} plan', 'Save {0} plans', ready)}</Button>
+      <div style={{ height: 8 }} />
+      <Button onClick={() => { setNote(''); setMany([]); setView('paste') }}>{t('Back')}</Button>
+    </>
   }
 
   if (view === 'paste') {
     return <>
       <h3>{t('Paste a plan')}</h3>
+      <div className="small dim" style={{ marginBottom: 8 }}>{t('To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.')}</div>
       <textarea ref={pasteRef} className="input" rows={9} autoFocus value={pasted} onFocus={onPasteFocus}
         placeholder={t('One segment per line, like “3 min @ 5 km/h · 4%”, or blocks of Minutes, Incline and Speed.')}
         onChange={e => { setPasted(e.target.value); setNote('') }} />
       {note && <div className="small dim" role="status" style={{ marginTop: 8 }}>{note}</div>}
       <div style={{ height: 14 }} />
+      <input ref={fileRef} type="file" accept=".txt,.md,.csv,text/plain" hidden onChange={readFile} />
       <Button variant="primary" disabled={!pasted.trim()} onClick={readPasted}>{t('Read plan')}</Button>
+      <div style={{ height: 8 }} />
+      <Button icon="note" onClick={() => fileRef.current?.click()}>{t('Choose a text file')}</Button>
       <div style={{ height: 8 }} />
       <Button onClick={() => { setNote(''); setView('list') }}>{t('Back')}</Button>
     </>

@@ -3729,4 +3729,12 @@ export default {
   "Favourite this exercise": "Додати вправу до обраного",
   "Comes first in the exercise lists": "Показується першою в списках",
   "Cardio done: {0}": "Кардіо завершено: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "Прочитано планів: {0}. Назвіть їх, приберіть зайве й збережіть.",
+  "Plan {0}": "План {0}",
+  "Save {0} plan": "Зберегти {0} план",
+  "Save {0} plans": { one: "Зберегти {0} план", few: "Зберегти {0} плани", many: "Зберегти {0} планів" },
+  "{0} plan saved": "Збережено {0} план",
+  "{0} plans saved": { one: "Збережено {0} план", few: "Збережено {0} плани", many: "Збережено {0} планів" },
+  "Choose a text file": "Вибрати текстовий файл",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "Щоб додати кілька одразу, поставте рядок-заголовок перед кожним планом (наприклад, «План A») або рядок --- між ними.",
 }

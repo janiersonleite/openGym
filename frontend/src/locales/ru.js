@@ -3736,4 +3736,12 @@ export default {
   "Favourite this exercise": "Добавить упражнение в избранное",
   "Comes first in the exercise lists": "Показывается первым в списках",
   "Cardio done: {0}": "Кардио завершено: {0}",
+  "Read {0} plans. Name them, remove what you do not want, then save.": "Прочитано планов: {0}. Назовите их, уберите лишнее и сохраните.",
+  "Plan {0}": "План {0}",
+  "Save {0} plan": "Сохранить {0} план",
+  "Save {0} plans": { one: "Сохранить {0} план", few: "Сохранить {0} плана", many: "Сохранить {0} планов" },
+  "{0} plan saved": "Сохранён {0} план",
+  "{0} plans saved": { one: "Сохранён {0} план", few: "Сохранено {0} плана", many: "Сохранено {0} планов" },
+  "Choose a text file": "Выбрать текстовый файл",
+  "To add several at once, put a title line before each plan (like “Plan A”) or a line of --- between them.": "Чтобы добавить несколько сразу, поставьте строку-заголовок перед каждым планом (например, «План A») или строку --- между ними.",
 }
